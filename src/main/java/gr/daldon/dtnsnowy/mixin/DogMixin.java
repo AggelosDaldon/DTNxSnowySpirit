@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import gr.daldon.dtnsnowy.SledGait;
+import gr.daldon.dtnsnowy.SledGaitMath;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -43,13 +44,13 @@ public abstract class DogMixin extends AbstractDog implements SledGait {
             dtnSnowy$lastX = x;
             dtnSnowy$lastZ = z;
         }
-        float distance = (float)Math.min(1.0, Math.hypot(x-dtnSnowy$lastX, z-dtnSnowy$lastZ));
+        double distance = Math.hypot(x-dtnSnowy$lastX, z-dtnSnowy$lastZ);
         dtnSnowy$lastX = x;
         dtnSnowy$lastZ = z;
         dtnSnowy$oldPhase = dtnSnowy$gaitPhase;
         dtnSnowy$oldSpeed = dtnSnowy$gaitSpeed;
-        dtnSnowy$gaitSpeed += (distance-dtnSnowy$gaitSpeed)*0.45f;
-        dtnSnowy$gaitPhase += distance*8.5f;
+        dtnSnowy$gaitSpeed = SledGaitMath.filteredSpeed(dtnSnowy$gaitSpeed,distance);
+        dtnSnowy$gaitPhase += SledGaitMath.phaseStep(dtnSnowy$gaitSpeed);
         if (dtnSnowy$gaitPhase > 628.3185f) {
             dtnSnowy$gaitPhase -= 628.3185f;
             dtnSnowy$oldPhase -= 628.3185f;

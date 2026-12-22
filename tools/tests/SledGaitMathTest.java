@@ -1,0 +1,31 @@
+import gr.daldon.dtnsnowy.SledGaitMath;
+
+public final class SledGaitMathTest {
+    private static void check(boolean v, String message) { if (!v) throw new AssertionError(message); }
+    public static void main(String[] args) {
+        double[] distances = {0, 0.008, 0.035, 0.06, 0.12, 0.3, 0.6, 1, 2.9};
+        for (double d : distances) {
+            float speed=0;
+            for (int i=0;i<60;i++) speed=SledGaitMath.filteredSpeed(speed,d);
+            float delta=SledGaitMath.phaseStep(speed);
+            check(delta>=0 && delta<=SledGaitMath.MAX_PHASE_STEP,"cadence must be capped");
+            check(SledGaitMath.amplitude(speed)<=0.520001,"stride amplitude");
+            System.out.printf("%.3f blocks/tick -> %.2f stride cycles/sec, %.1f deg max swing%n",d,20*delta/SledGaitMath.TAU,Math.toDegrees(SledGaitMath.amplitude(speed)));
+            for (int i=0;i<72;i++) {
+                float phase=SledGaitMath.TAU*i/72;
+                for (boolean hind : new boolean[]{false,true}) {
+                    float a=SledGaitMath.angle(phase,speed,hind), lift=SledGaitMath.lift(phase,speed,hind);
+                    check(Float.isFinite(a)&&Float.isFinite(lift),"finite pose");
+                    check(Math.abs(a)<=0.520001 && lift>=-0.621 && lift<=0.431,"bounded pose");
+                }
+            }
+            for (int i=0;i<20;i++) speed=SledGaitMath.filteredSpeed(speed,0);
+            check(speed==0 && SledGaitMath.amplitude(speed)==0 && SledGaitMath.phaseStep(speed)==0,"fade to stationary");
+        }
+        check(SledGaitMath.filteredSpeed(0,100)==0,"teleport rejection");
+        check(SledGaitMath.filteredSpeed(0,Double.NaN)==0,"invalid distance rejection");
+        check(Math.abs(SledGaitMath.hindOffset(0)-(float)Math.PI*.5f)<.001,"four beat walk");
+        check(Math.abs(SledGaitMath.hindOffset(.3f)-(float)Math.PI)<.001,"diagonal trot");
+        System.out.println("PASS");
+    }
+}

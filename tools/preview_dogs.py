@@ -38,13 +38,13 @@ def geometry(model,pose=None):
         for child in p.get('children',[]):visit(child,newM,newt)
     for p in model['parts']:visit(p,np.eye(3),np.zeros(3))
     return fs
-def render(img, model, tex, rect, camera, pose=None, zoom=None, shadow=True):
+def render(img, model, tex, rect, camera, pose=None, zoom=None, shadow=True, fixed_camera=False):
     L,T,W,H=rect; fs=geometry(model,pose)
     cam=np.array(camera,float);cam/=np.linalg.norm(cam)
     right=np.cross(cam,[0,1,0]);right/=np.linalg.norm(right)
     up=np.cross(right,cam);up/=np.linalg.norm(up)
     proj=np.stack((right,-up));bounds=[]
-    for n,pts,uv in fs:bounds.extend([pts[0],pts[1],pts[2],pts[1]+pts[2]-pts[0]])
+    for n,pts,uv in (geometry(model) if fixed_camera else fs):bounds.extend([pts[0],pts[1],pts[2],pts[1]+pts[2]-pts[0]])
     b=np.array(bounds)@proj.T
     mn=b.min(axis=0);mx=b.max(axis=0)
     scale=min((W-24)/(mx[0]-mn[0]),(H-24)/(mx[1]-mn[1]))
@@ -86,31 +86,34 @@ def font(size,bold=False):
     for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf' if bold else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']:
         if Path(p).exists():return ImageFont.truetype(p,size)
     return ImageFont.load_default()
-rest_pose={}
-if len(sys.argv)>1:
-    with zipfile.ZipFile(sys.argv[1]) as dt:
-        anim=json.loads(dt.read('assets/doggytalents/doggytalents/dog_animations/rest_idle.json'))
-    for channel in anim['channels']:
-        p=rest_pose.setdefault(channel['part'],[[0,0,0],[0,0,0]])
-        p[0 if channel['type']=='rotation' else 1]=channel['keyframes'][0].get('value',[0,0,0])
-im=Image.new('RGB',(1600,920),'#f4f1ea');dr=ImageDraw.Draw(im)
-dr.text((48,34),'ROCKY & LEON',font=font(36,True),fill='#2b2c2c')
-dr.text((49,85),'DTN custom models • simple two-pixel eyes • v0.3.2',font=font(20),fill='#66645e')
-for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','Golden tan & cream')]:
-    model,tex=load(name)
-    dr.rounded_rectangle((36,y-14,1564,y+338),radius=18,fill='#ffffff',outline='#e3ded5',width=2)
-    dr.text((59,y+4),name.capitalize(),font=font(29,True),fill='#2c2b28')
-    dr.text((60,y+44),description,font=font(17),fill='#77716a')
-    render(im,model,tex,(255,y+32,310,262),[.95,.49,-1.3],zoom=15.4*model['props']['scale'])
-    render(im,model,tex,(572,y+32,310,262),[1.9,.26,-.12],zoom=14.3*model['props']['scale'])
-    # Straight-on close-up of the actual head, centered for the eyes.
-    face_model=dict(model,parts=[model['parts'][0]])
-    render(im,face_model,tex,(885,y+32,310,262),[0,.01,-1],shadow=False)
-    dr.text((360,y+307),'3/4 VIEW',font=font(15,True),fill='#77716a')
-    dr.text((707,y+307),'SIDE',font=font(15,True),fill='#77716a')
-    dr.text((976,y+307),'FACE CLOSE-UP',font=font(15,True),fill='#77716a')
-    if rest_pose:
-        render(im,model,tex,(1200,y+32,330,262),[1.2,.65,-1.7],pose=rest_pose,zoom=14.2*model['props']['scale'])
-        dr.text((1273,y+307),'REST POSE TEST',font=font(15,True),fill='#77716a')
-im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.3.2.png')
-print(OUT/'Rocky_and_Leon_Model_Preview_v0.3.2.png')
+def main():
+    rest_pose={}
+    if len(sys.argv)>1:
+        with zipfile.ZipFile(sys.argv[1]) as dt:
+            anim=json.loads(dt.read('assets/doggytalents/doggytalents/dog_animations/rest_idle.json'))
+        for channel in anim['channels']:
+            p=rest_pose.setdefault(channel['part'],[[0,0,0],[0,0,0]])
+            p[0 if channel['type']=='rotation' else 1]=channel['keyframes'][0].get('value',[0,0,0])
+    im=Image.new('RGB',(1600,920),'#f4f1ea');dr=ImageDraw.Draw(im)
+    dr.text((48,34),'ROCKY & LEON',font=font(36,True),fill='#2b2c2c')
+    dr.text((49,85),'DTN custom models • rebuilt Rocky head • v0.3.3',font=font(20),fill='#66645e')
+    for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','Golden tan & cream')]:
+        model,tex=load(name)
+        dr.rounded_rectangle((36,y-14,1564,y+338),radius=18,fill='#ffffff',outline='#e3ded5',width=2)
+        dr.text((59,y+4),name.capitalize(),font=font(29,True),fill='#2c2b28')
+        dr.text((60,y+44),description,font=font(17),fill='#77716a')
+        render(im,model,tex,(255,y+32,310,262),[.95,.49,-1.3],zoom=15.4*model['props']['scale'])
+        render(im,model,tex,(572,y+32,310,262),[1.9,.26,-.12],zoom=14.3*model['props']['scale'])
+        # Straight-on close-up of the actual head, centered for the eyes.
+        face_model=dict(model,parts=[model['parts'][0]])
+        render(im,face_model,tex,(885,y+32,310,262),[0,.01,-1],shadow=False)
+        dr.text((360,y+307),'3/4 VIEW',font=font(15,True),fill='#77716a')
+        dr.text((707,y+307),'SIDE',font=font(15,True),fill='#77716a')
+        dr.text((976,y+307),'FACE CLOSE-UP',font=font(15,True),fill='#77716a')
+        if rest_pose:
+            render(im,model,tex,(1200,y+32,330,262),[1.2,.65,-1.7],pose=rest_pose,zoom=14.2*model['props']['scale'])
+            dr.text((1273,y+307),'REST POSE TEST',font=font(15,True),fill='#77716a')
+    im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.3.3.png')
+    print(OUT/'Rocky_and_Leon_Model_Preview_v0.3.3.png')
+
+if __name__=="__main__": main()

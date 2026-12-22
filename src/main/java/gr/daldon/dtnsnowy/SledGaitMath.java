@@ -1,0 +1,40 @@
+package gr.daldon.dtnsnowy;
+
+/** Pure client-animation math: physical sled velocity may greatly exceed a dog's cadence. */
+public final class SledGaitMath {
+    private SledGaitMath() {}
+    public static final float TAU = (float)(Math.PI * 2.0);
+    // 0.76 rad/tick at 20 TPS = 2.42 full stride cycles per second.
+    public static final float MAX_PHASE_STEP = 0.76f;
+    public static float filteredSpeed(float old, double distance) {
+        // Ignore teleports, cap network catch-up bursts, smooth acceleration and stopping.
+        float target = !Double.isFinite(distance) || distance < 0 || distance > 3.0 ? 0f : (float)Math.min(0.42, distance);
+        float next = old + (target-old)*(target > old ? 0.28f : 0.34f);
+        return next < 0.0015f ? 0 : next;
+    }
+    public static float phaseStep(float speed) {
+        return Math.max(0, Math.min(MAX_PHASE_STEP, speed*5.2f));
+    }
+    private static float unit(float x) { return Math.max(0, Math.min(1, x)); }
+    private static float smooth(float x) { x=unit(x); return x*x*(3-2*x); }
+    public static float amplitude(float speed) {
+        // Moderate swing, easing from standing into a trot.
+        return 0.52f*smooth(speed/0.115f);
+    }
+    public static float hindOffset(float speed) {
+        // Four-beat walk -> diagonal trot, blended rather than snapped.
+        return (float)Math.PI*(0.5f+0.5f*smooth((speed-0.035f)/0.085f));
+    }
+    public static float angle(float phase, float speed, boolean hind) {
+        return (float)Math.cos(phase)*amplitude(speed)*(hind ? 0.88f : 1f);
+    }
+    public static float lift(float phase, float speed, boolean hind) {
+        // A modest lift during swing and compensation during weight-bearing.
+        // Only used on our two known-length rigs, not arbitrary DTN dogs.
+        float angle=angle(phase,speed,hind);
+        float stance=(float)Math.max(0,-Math.sin(phase));
+        float swing=(float)Math.max(0,Math.sin(phase));
+        float ground=(float)Math.min(0.62,8.0*(1-Math.cos(angle)))*stance;
+        return 0.43f*smooth(speed/0.115f)*swing-ground; // positive means lift up
+    }
+}

@@ -63,7 +63,7 @@ public void resetTickTillRest(){throw new UnsupportedOperationException();}
 "doggytalents.common.entity.anim.DogAnimationManager": "public class DogAnimationManager { public DogAnimationState animationState; }",
 "doggytalents.common.entity.anim.DogAnimationState": "public class DogAnimationState { public long getAccumulatedTimeMillis(){return 0;} }",
 "doggytalents.client.entity.skin.DogSkin": "public class DogSkin { public net.minecraft.resources.ResourceLocation getPath(){return null;} }",
-"net.minecraft.client.model.geom.ModelPart": "public class ModelPart { public float f_104203_, f_104204_; public boolean f_104207_; }",
+"net.minecraft.client.model.geom.ModelPart": "public class ModelPart { public float f_104201_, f_104203_, f_104204_; public boolean f_104207_; }",
 "doggytalents.client.entity.model.dog.DogModel": "public class DogModel { public net.minecraft.client.model.geom.ModelPart head, tail,legFrontLeft,legFrontRight,legBackLeft,legBackRight; public void resetAllPose(){} public java.util.Optional<net.minecraft.client.model.geom.ModelPart> searchForPartWithName(String name){return java.util.Optional.empty();} public boolean useDefaultModelForAccessories(){return false;} }",
 "doggytalents.client.entity.render.layer.accessory.DefaultAccessoryRenderer": "public class DefaultAccessoryRenderer {}",
 "doggytalents.api.registry.AccessoryType": "public class AccessoryType {}",
@@ -88,7 +88,7 @@ def main():
         contracts.mkdir(); compiled.mkdir(); write_stubs(stubs)
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-d", str(contracts)] + [str(p) for p in stubs.rglob("*.java")])
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-classpath", str(contracts), "-d", str(compiled)] + [str(p) for p in (ROOT/"src/main/java").rglob("*.java")])
-        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.3.2.jar"
+        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.3.3.jar"
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as z:
             resource=ROOT/"src/main/resources"
@@ -101,6 +101,6 @@ def main():
                 z.write(p,p.relative_to(compiled).as_posix())
         with zipfile.ZipFile(output) as z:
             assert z.testzip() is None
-            assert len([n for n in z.namelist() if n.endswith(".class")]) == 8
+            assert len([n for n in z.namelist() if n.endswith(".class")]) == 9
         print(output)
 if __name__ == "__main__": main()

@@ -108,23 +108,31 @@ class Atlas:
         if 'nose' in mat:
             if face=='north' and y==0:c=mix(mid,light,.50)
             if face=='north' and x in (0,w-1) and y==h-1:c=dark
-        if tag in ('head','rocky_crown','rocky_cheek'):
+        if tag in ('head','rocky_crown','rocky_forehead','rocky_cheek','rocky_brow'):
             if self.breed=='rocky':
-                # Salt-and-pepper crown, soft beige brows, dark outer
-                # temples and a gray central streak instead of a solid mask.
-                if face=='up':
-                    c=mix(rgb('403833'),rgb('a99a85'),.58 if x==w//2 else .12+(v*.15))
-                elif face=='north':
-                    if tag=='rocky_crown' or y==0:
-                        c=mix(rgb('736b61'),rgb('a49786'),v*.42) if x==w//2 else mix(rgb('403833'),rgb('77695c'),v*.30)
-                    elif y==1:
-                        c=mix(c,rgb('d8c2a2'),.42) if x not in (0,w-1) else rgb('66594c')
-                    elif x==w//2:
-                        c=mix(c,rgb('c6c1b6'),.40)
-                    elif x in (0,w-1):
-                        c=mix(c,rgb('716253'),.38)
-                elif face in ('east','west','south'):
-                    c=mix(c,rgb('4c4139'),.78 if y<3 else .45)
+                # Hand-placed color fields: black temples/ears, pepper-gray
+                # center part, wheat-beige eyebrows and long wiry cheeks.
+                edge=min(x,w-1-x)
+                midline=(w%2 and x==w//2) or (w%2==0 and x==w//2-1)
+                if face=='north':
+                    if tag=='rocky_crown':
+                        c=rgb('9b9486') if midline else rgb('403a33')
+                    elif tag=='rocky_forehead':
+                        if midline:c=rgb(('a29a8c','b4aa96','bfb39f','aa9e8a')[min(y,3)])
+                        elif y==0:c=rgb('413a31') if edge==0 else rgb('716451')
+                        elif y==1:c=rgb('b8a17e') if edge>0 else rgb('74634d')
+                        elif y==2:c=rgb('d3bc94') if edge>0 else rgb('a18b6e')
+                        else:c=rgb('b9a17c') if edge>0 else rgb('9a8569')
+                    elif tag in ('rocky_cheek','rocky_brow'):
+                        c=mix(rgb('9a856a'),rgb('d6c39f'),.30+v*.45)
+                    elif y<2:c=mix(rgb('3b3732'),rgb('776c5d'),.3+v*.2)
+                    else:c=mix(rgb('72604d'),rgb('bba17b'),.35+v*.45)
+                elif face=='up':
+                    c=mix(rgb('38342f'),rgb('afa89a'),.78 if midline else .1+v*.25)
+                elif tag in ('rocky_cheek','rocky_brow'):
+                    c=mix(rgb('645748'),rgb('bca483'),.52+v*.25)
+                else:
+                    c=mix(rgb('443d35'),rgb('97846a'),.18+v*.24+(y/max(1,h-1))*.22)
             elif face=='north':
                 if x==w//2-1 and y>=2:c=mix(c,rgb('fff1d9'),.88)
                 if x==w//2 and y>=3:c=mix(c,rgb('fff1d9'),.86)
@@ -134,10 +142,10 @@ class Atlas:
             # texel and one black inner texel. No rims or highlights.
             if face!='north':return (0,0,0,0)
             outer_x=1-x if tag=='eye_left' else x
-            return rgb('e5e3de' if outer_x==0 else '101013')+(255,)
+            return rgb(('d6d2c8' if self.breed=='rocky' else 'e5e3de') if outer_x==0 else '101013')+(255,)
         if tag=='rocky_bridge':
             if face in ('north','up'):
-                c=mix(c,rgb('908a7d'),.60)
+                c=mix(rgb('89857a'),rgb('c5b9a0'),.30+v*.40)
         if tag=='upper_muzzle' and face=='north':
             if self.breed=='leon':c=mix(c,rgb('f2e7d6'),.36)
         if tag=='paw' and face=='north' and y==h-1:
@@ -194,40 +202,56 @@ def eye_pair(a,breed,center_x,center_y,front):
     # A two-by-one rectangular eye, shallow and flat against the face.
     # Transparent sides avoid protruding eye rims.
     eyes=[]
+    # Rocky's eyes are slightly smaller relative to his longer face;
+    # retain exactly two texels per eye as requested.
+    inset = .18 if breed=='rocky' else .10
     for sign,label in [(-1,'eye_left'),(1,'eye_right')]:
         x=sign*center_x
-        eyes.append(a.cube((x-1,center_y-.5,front-.19),
-                           (x+1,center_y+.5,front+.81),
-                           breed+'_eye',label,inflate=-.10))
+        eyes.append(a.cube((x-1,center_y-.5,front-inset-.09),
+                           (x+1,center_y+.5,front+1-inset-.09),
+                           breed+'_eye',label,inflate=-inset))
     return eyes
 def rocky():
     a=Atlas('rocky');c=a.cube;b=a.bodycube
     hp=(0,10.8,-7.0)
-    # All head fur is on the head/ear bones, all muzzle and chin fur on movable jaw bones.
+    # Rebuild the silhouette from the new reference photos.  A stepped,
+    # rounded crown flows into slim cheeks rather than a square helmet.
+    # No upright center tuft: the salt-and-pepper part is painted flat.
     head_cubes=[
-      c((-2.5,10.2,-10.0),(2.5,15.2,-5.0),'rocky_face','head'),
-      c((-2.0,8.5,-9.8),(2.0,11.5,-4.8),'rocky_face','rocky_cheek'),
-      c((-2.45,9.2,-9.75),(-1.45,12.2,-6.75),'rocky_scruff',inflate=-.18),
-      c((1.45,9.2,-9.75),(2.45,12.2,-6.75),'rocky_scruff',inflate=-.18),
-      *eye_pair(a,'rocky',1.45,12.45,-10.0)]
+      c((-2.5,9.3,-9.9),(2.5,15.3,-4.9),'rocky_face','head',inflate=-.08),
+      # Shallow, almost full-width crown shelf: a gently stepped
+      # silhouette, not the tall central tuft of older prototypes.
+      c((-2.5,14.75,-9.72),(2.5,15.75,-4.72),'rocky_face','rocky_crown',inflate=-.22),
+      c((-2.5,11.05,-10.65),(2.5,15.05,-8.65),'rocky_face','rocky_forehead',inflate=-.13),
+      c((-2.0,8.7,-10.35),(2.0,11.7,-7.35),'rocky_face','rocky_cheek',inflate=-.08),
+      # Side whisker fur tapers near the jaw. All direct head geometry
+      # follows the native eyes/ears/head rotation.
+      c((-2.48,9.2,-10.3),(-1.48,12.2,-7.3),'rocky_beard','rocky_cheek',inflate=-.13),
+      c((1.48,9.2,-10.3),(2.48,12.2,-7.3),'rocky_beard','rocky_cheek',inflate=-.13),
+      *eye_pair(a,'rocky',1.23,12.60,-10.52)]
     ears=[]
     for side,sign in [('right',1),('left',-1)]:
         def xx(lo,hi):return (lo,hi) if sign==1 else (-hi,-lo)
-        lo,hi=xx(1.95,3.95);lo2,hi2=xx(2.40,3.40)
-        ears.append(part(side+'_ear',(sign*2.15,14.7,-7.95),[
-         c((lo,10.4,-9.3),(hi,15.4,-6.3),'rocky_ear',inflate=-.25),
-         c((lo2,9.8,-9.0),(hi2,12.8,-7.0),'rocky_ear',inflate=-.12)],rot=(4,0,sign*4)))
-    jaw_p=(0,10.1,-9.8)
-    upper=[c((-1.5,9.25,-13.7),(1.5,11.25,-9.7),'rocky_beard','upper_muzzle',inflate=-.12),
-      c((-1.0,10.65,-13.25),(1.0,11.65,-10.25),'rocky_face','rocky_bridge',inflate=-.07),
-      c((-1,9.65,-14.35),(1,10.65,-13.35),'rocky_nose',inflate=-.14),
-      c((-1.95,9.0,-13.3),(-.95,11.0,-10.3),'rocky_beard',inflate=-.16),
-      c((.95,9.0,-13.3),(1.95,11.0,-10.3),'rocky_beard',inflate=-.16)]
-    lower=[c((-1.5,8.25,-13.4),(1.5,9.25,-9.4),'rocky_beard','jaw',inflate=-.06),
-      c((-1.35,7.85,-13.0),(-.35,8.85,-10.0),'rocky_beard',inflate=-.11),
-      c((.35,7.85,-13.0),(1.35,8.85,-10.0),'rocky_beard',inflate=-.11)]
-    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.15,-9.8),lower,children=[part('dtn_snowy_tongue',(0,9.10,-11.65),[c((-1,8.85,-13.75),(1,9.85,-10.75),'pink_tongue','tongue',inflate=-.32)])])])
+        lo,hi=xx(1.85,3.85);lo2,hi2=xx(2.05,4.05)
+        # Dark floppy ears with a broad attached root and tapered lower tip.
+        ears.append(part(side+'_ear',(sign*2.15,14.28,-8.1),[
+         c((lo,11.06,-9.55),(hi,15.06,-6.55),'rocky_ear',inflate=-.16),
+         c((lo2,10.65,-9.25),(hi2,13.65,-6.25),'rocky_ear',inflate=-.30)],rot=(7,0,sign*5)))
+    jaw_p=(0,10.25,-9.9)
+    # Long tapering muzzle with a gentle forehead-to-nose slope, black
+    # nose, gray bridge, and the characteristic light scruffy beard.
+    upper=[c((-2.0,9.45,-12.95),(2.0,11.45,-9.95),'rocky_beard','upper_muzzle',inflate=-.12),
+      c((-1.5,9.65,-14.25),(1.5,11.65,-11.25),'rocky_beard','upper_muzzle',inflate=-.10),
+      c((-1.0,11.0,-12.9),(1.0,12.0,-9.9),'rocky_face','rocky_bridge',inflate=-.06),
+      c((-.5,10.85,-14.0),(.5,11.85,-12.0),'rocky_face','rocky_bridge',inflate=-.085),
+      c((-1.0,10.05,-14.78),(1.0,11.05,-13.78),'rocky_nose',inflate=-.10),
+      c((-2.05,9.0,-13.35),(-1.05,11.0,-10.35),'rocky_beard','rocky_cheek',inflate=-.13),
+      c((1.05,9.0,-13.35),(2.05,11.0,-10.35),'rocky_beard','rocky_cheek',inflate=-.13)]
+    lower=[c((-1.5,8.6,-14.0),(1.5,9.6,-10.0),'rocky_beard','jaw',inflate=-.06),
+      c((-1.5,8.20,-12.85),(1.5,9.20,-9.85),'rocky_beard','rocky_cheek',inflate=-.12)]
+    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.5,-10.0),lower,children=[part('dtn_snowy_tongue',(0,9.35,-12.05),[c((-1,9.1,-14.25),(1,10.1,-11.25),'pink_tongue','tongue',inflate=-.32)])])])
     head=part('head',hp,children=[part('real_head',hp,head_cubes,[*ears,snout])])
+    a.seed=19  # retain the previous Rocky body texture pattern
     bp=(0,10,2); up=(0,10,-3)
     body=part('body',bp,[b((-3.5,7.3,-1),(3.5,13.3,5),bp,'rocky_coat'),
      b((-3,8.1,4.7),(3,13.1,9.7),bp,'rocky_coat'),

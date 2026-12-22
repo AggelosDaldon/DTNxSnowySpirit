@@ -4,9 +4,11 @@ import doggytalents.client.entity.model.dog.DogModel;
 import doggytalents.common.entity.Dog;
 import doggytalents.api.anim.DogAnimation;
 import gr.daldon.dtnsnowy.SledGait;
+import gr.daldon.dtnsnowy.SledGaitMath;
 import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
 import net.minecraft.client.model.geom.ModelPart;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,15 +28,17 @@ public abstract class DogModelMixin {
             float partial = Math.max(0, Math.min(1, age-dog.f_19797_));
             speed = gait.dtnSnowy$speed(partial);
             float phase = gait.dtnSnowy$phase(partial);
-            float amplitude = Math.min(0.95f, speed*8.0f);
-            float swing = (float)Math.cos(phase)*amplitude;
-            // Do not blend with seated/passenger pose. Preserve the bind
-            // pose and only layer locomotion over it.
+            float amplitude = SledGaitMath.amplitude(speed);
+            float hindOffset = SledGaitMath.hindOffset(speed);
+            float halfTurn = (float)Math.PI;
+            // Native DTN still handles all movement when the dog is not
+            // pulling. A bounded walk/trot replaces only the sled pose.
             model.resetAllPose();
-            model.legFrontLeft.f_104203_ += swing;
-            model.legBackRight.f_104203_ += swing;
-            model.legFrontRight.f_104203_ -= swing;
-            model.legBackLeft.f_104203_ -= swing;
+            boolean ownRig = model.searchForPartWithName("dtn_snowy_tongue").isPresent();
+            dtnSnowy$stride(model.legFrontLeft, phase, speed, false, ownRig);
+            dtnSnowy$stride(model.legFrontRight, phase+halfTurn, speed, false, ownRig);
+            dtnSnowy$stride(model.legBackLeft, phase+hindOffset, speed, true, ownRig);
+            dtnSnowy$stride(model.legBackRight, phase+hindOffset+halfTurn, speed, true, ownRig);
             model.head.f_104203_ += Math.max(-0.15f,Math.min(0.20f,pitch*0.008f));
             model.head.f_104204_ += Math.max(-0.21f,Math.min(0.21f,yaw*0.008f));
             model.tail.f_104204_ += (float)Math.sin(phase*0.5f)*amplitude*0.18f;
@@ -63,5 +67,9 @@ public abstract class DogModelMixin {
             if (jaw != null) jaw.f_104203_ += open;
             tongue.f_104207_ = showTongue;
         }
+    }
+    @Unique private static void dtnSnowy$stride(ModelPart leg, float phase, float speed, boolean hind, boolean ownRig) {
+        leg.f_104203_ += SledGaitMath.angle(phase,speed,hind);
+        if (ownRig) leg.f_104201_ -= SledGaitMath.lift(phase,speed,hind);
     }
 }

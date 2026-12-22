@@ -12,7 +12,7 @@ STUBS = {
 "org.spongepowered.asm.mixin.Overwrite": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface Overwrite { boolean remap() default true; }""",
 "org.spongepowered.asm.mixin.injection.At": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface At { String value(); String target() default ""; boolean remap() default true; }""",
 "org.spongepowered.asm.mixin.injection.Inject": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface Inject { String[] method(); At[] at(); boolean cancellable() default false; boolean remap() default true; }""",
-"org.spongepowered.asm.mixin.injection.Redirect": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface Redirect { String[] method(); At at(); boolean remap() default true; }""",
+"org.spongepowered.asm.mixin.injection.Redirect": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface Redirect { String[] method(); At at(); boolean remap() default true; int require() default -1; }""",
 "org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable": """public class CallbackInfoReturnable<T> { public T getReturnValue(){throw new UnsupportedOperationException();} public void setReturnValue(T value){throw new UnsupportedOperationException();} }""",
 "net.minecraft.world.level.Level": "public class Level { public boolean f_46443_; }",
 "net.minecraft.world.entity.EntityType": "public class EntityType<T> {}",
@@ -65,7 +65,7 @@ def main():
         contracts.mkdir(); compiled.mkdir(); write_stubs(stubs)
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-d", str(contracts)] + [str(p) for p in stubs.rglob("*.java")])
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-classpath", str(contracts), "-d", str(compiled)] + [str(p) for p in (ROOT/"src/main/java").rglob("*.java")])
-        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.1.0.jar"
+        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.1.1.jar"
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as z:
             resource=ROOT/"src/main/resources"

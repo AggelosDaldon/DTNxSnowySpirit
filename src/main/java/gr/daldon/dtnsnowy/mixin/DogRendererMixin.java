@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class DogRendererMixin {
     // DTN implements its own render path, so Snowy Spirit's vanilla renderer fix
     // does not reach it. Only the actual puller should use walking animation.
-    @Redirect(method = "LivingEntityRenderer_render(Ldoggytalents/common/entity/Dog;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+    @Redirect(method = "LivingEntityRenderer_render",
               at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;shouldRiderSit()Z", remap = false),
-              remap = false)
+              remap = false, require = 0)
     private boolean dtnSnowy$allowPullerWalk(Entity vehicle, Dog dog, float yaw,
                                            float partialTick, PoseStack pose,
                                            MultiBufferSource buffers, int light) {

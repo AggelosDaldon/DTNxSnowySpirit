@@ -4,7 +4,9 @@ An independent Forge 1.20.1 compatibility addon authored by AggelosDaldon.
 It integrates Doggy Talents Next's Dog entity (including Better Dogs models)
 with the existing Snowy Spirit sled; neither original mod is redistributed.
 
-## Version 0.1.0 (initial test build)
+## Version 0.1.1 (crash fix)
+
+Fixed the 0.1.0 startup error from Mixin incorrectly parsing the renderer method name beginning with L as a class descriptor. The renderer hook targets the unique method by name and is optional if another renderer mod removes the invocation.
 
 Required:
 - Minecraft 1.20.1, Forge 47.x, Java 17
@@ -35,7 +37,7 @@ Use Python 3 and a Java 17+ JDK:
 ```sh
 python3 build.py
 ```
-Output: `build/libs/DTNxSnowySpirit-1.20.1-0.1.0.jar`.
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.1.1.jar`.
 
 Sources use Forge 1.20.1 production (SRG) method names. The build compiles
 against minimal compile-only API contracts, which are excluded from the JAR.
@@ -46,7 +48,7 @@ mappings. No original mod classes or assets are copied into the addon.
 - Compiled Java 17 class files, checked target method names/descriptors against
   the two supplied mod JARs, verified packaged metadata and archive integrity.
 - A full Forge client/dedicated-server launch was not available at build time.
-  Treat 0.1.0 as a test release: confirm hitching, detach/re-hitch, walk
+  Treat 0.1.1 as a test release: confirm hitching, detach/re-hitch, walk
   animation at speed, ownership checks, world reload and server tracking.
 - If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
   still applies; default 1.25 blocks.

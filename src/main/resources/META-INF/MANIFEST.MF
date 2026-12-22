@@ -1,5 +1,5 @@
 Manifest-Version: 1.0
 MixinConfigs: dtnxsnowyspirit.mixins.json
 Implementation-Title: DTN x Snowy Spirit
-Implementation-Version: 0.2.0
+Implementation-Version: 0.2.1
 

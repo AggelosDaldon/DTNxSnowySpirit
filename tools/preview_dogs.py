@@ -37,7 +37,7 @@ def geometry(model,pose=None):
         for child in p.get('children',[]):visit(child,newM,newt)
     for p in model['parts']:visit(p,np.eye(3),np.zeros(3))
     return fs
-def render(img, model, tex, rect, camera, pose=None, zoom=None):
+def render(img, model, tex, rect, camera, pose=None, zoom=None, shadow=True):
     L,T,W,H=rect; fs=geometry(model,pose)
     cam=np.array(camera,float);cam/=np.linalg.norm(cam)
     right=np.cross(cam,[0,1,0]);right/=np.linalg.norm(right)
@@ -70,7 +70,7 @@ def render(img, model, tex, rect, camera, pose=None, zoom=None):
                 pixels.append((float(polygon.mean(axis=0)@cam),[tuple(x) for x in p],rgba))
     dr=ImageDraw.Draw(img)
     feet=int(offset[1]+mx[1]*scale)
-    dr.ellipse((L+W*.19,feet-10,L+W*.81,feet+12), fill='#dedbd4')
+    if shadow:dr.ellipse((L+W*.19,feet-10,L+W*.81,feet+12), fill='#dedbd4')
     for _,p,c in sorted(pixels,key=lambda v:v[0]):dr.polygon(p,fill=c)
     return scale
 def load(name):
@@ -90,7 +90,7 @@ if len(sys.argv)>1:
         p[0 if channel['type']=='rotation' else 1]=channel['keyframes'][0].get('value',[0,0,0])
 im=Image.new('RGB',(1600,920),'#f4f1ea');dr=ImageDraw.Draw(im)
 dr.text((48,34),'ROCKY & LEON',font=font(36,True),fill='#2b2c2c')
-dr.text((49,85),'DTN custom models • textured geometry preview',font=font(20),fill='#66645e')
+dr.text((49,85),'DTN custom models • refined facial features • v0.2.1',font=font(20),fill='#66645e')
 for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','Golden tan & cream')]:
     model,tex=load(name)
     dr.rounded_rectangle((36,y-14,1564,y+338),radius=18,fill='#ffffff',outline='#e3ded5',width=2)
@@ -98,12 +98,12 @@ for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','
     dr.text((60,y+44),description,font=font(17),fill='#77716a')
     render(im,model,tex,(255,y+32,310,262),[.95,.49,-1.3],zoom=15.4*model['props']['scale'])
     render(im,model,tex,(572,y+32,310,262),[1.9,.26,-.12],zoom=14.3*model['props']['scale'])
-    render(im,model,tex,(885,y+32,310,262),[.75,.34,-1.6],pose={'snout_lower':([-34,0,0],[0,0,0]),'head':([9,0,0],[0,0,0])},zoom=15.4*model['props']['scale'])
+    render(im,{'parts':[model['parts'][0]]},tex,(885,y+32,310,262),[.04,.10,-1.6],zoom=29,shadow=False)
     dr.text((360,y+307),'3/4 VIEW',font=font(15,True),fill='#77716a')
     dr.text((707,y+307),'SIDE',font=font(15,True),fill='#77716a')
-    dr.text((976,y+307),'JAW OPEN TEST',font=font(15,True),fill='#77716a')
+    dr.text((976,y+307),'FACE CLOSE-UP',font=font(15,True),fill='#77716a')
     if rest_pose:
         render(im,model,tex,(1200,y+32,330,262),[1.2,.65,-1.7],pose=rest_pose,zoom=14.2*model['props']['scale'])
         dr.text((1273,y+307),'REST POSE TEST',font=font(15,True),fill='#77716a')
-im.save(OUT/'Rocky_and_Leon_Model_Preview.png')
-print(OUT/'Rocky_and_Leon_Model_Preview.png')
+im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.2.1.png')
+print(OUT/'Rocky_and_Leon_Model_Preview_v0.2.1.png')

@@ -69,7 +69,7 @@ def main():
         contracts.mkdir(); compiled.mkdir(); write_stubs(stubs)
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-d", str(contracts)] + [str(p) for p in stubs.rglob("*.java")])
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-classpath", str(contracts), "-d", str(compiled)] + [str(p) for p in (ROOT/"src/main/java").rglob("*.java")])
-        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.2.0.jar"
+        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.2.1.jar"
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as z:
             resource=ROOT/"src/main/resources"

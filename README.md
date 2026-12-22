@@ -4,6 +4,15 @@ An independent Forge 1.20.1 compatibility addon authored by AggelosDaldon.
 It integrates Doggy Talents Next's Dog entity (including Better Dogs models)
 with the existing Snowy Spirit sled; neither original mod is redistributed.
 
+## Version 0.2.1 (resource pack fix & appearance refinement)
+
+Added Forge/Minecraft 1.20.1 pack metadata at the JAR root to fix the
+"failed to load a valid ResourcePackInfo" warning reported for 0.2.0.
+Refined Rocky's narrower, tuft-free head, tapered ears, muzzle and dark
+charcoal/tan coloring; improved both dogs' shallow brown eyes with a
+small reflection and richer coat palettes. The same skin/model IDs and
+named articulation hierarchy are retained.
+
 ## Version 0.2.0 (Rocky & Leon)
  
 Two original dog appearances based on the owner's reference photographs: Rocky
@@ -48,7 +57,7 @@ Use Python 3 and a Java 17+ JDK:
 ```sh
 python3 build.py
 ```
-Output: `build/libs/DTNxSnowySpirit-1.20.1-0.2.0.jar`.
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.2.1.jar`.
 
 Sources use Forge 1.20.1 production (SRG) method names. The build compiles
 against minimal compile-only API contracts, which are excluded from the JAR.
@@ -59,9 +68,9 @@ mappings. No original mod classes or assets are copied into the addon.
 - Compiled Java 17 class files, checked target method names/descriptors against
   the two supplied mod JARs, verified packaged metadata and archive integrity.
 - A full Forge client/dedicated-server launch was not available at build time.
-  Treat 0.1.1 as a test release: confirm hitching, detach/re-hitch, walk
+  Treat 0.2.1 as a test release: confirm hitching, detach/re-hitch, walk
   animation at speed, ownership checks, world reload and server tracking.
 - If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
   still applies; default 1.25 blocks.
 
-The 0.2.0 assets and the 0.1.1 crash fix have not yet been verified in a running Minecraft client.
+User-provided 0.2.0 logs show Minecraft reached startup, but the addon resource pack was skipped because of missing metadata. The 0.2.1 resource fix and revised assets still require a game test.

@@ -39,7 +39,14 @@ public final class SledGaitMathTest {
             float t=i/10f;
             float lift=SledGaitMath.tailLift(t,.42f,0,false);
             check(lift>1.0f && lift<1.28f,"default tail is lifted without extreme bend");
-            check(Math.abs(SledGaitMath.tailLift(t,.42f,1.3f,true))<.30f,"custom tail motion is conservative");
+            for(float rest:new float[]{0f,.6283185f,1.134464f,1.3f,-.2f}) {
+                float actual=rest+SledGaitMath.tailLift(t,.42f,rest,true);
+                check(Math.abs(actual-SledGaitMath.customTailPitch(t,.42f))<.00001f,"custom tail pitch survives DTN reset");
+                check(actual>1.0f && actual<1.28f,"custom tail points rearward and slightly downward");
+                // Match the default wolf when the native root is reset to zero.
+                check(Math.abs(actual-lift)<.00001f,"custom carriage matches the default wolf");
+            }
+            check(Math.abs(SledGaitMath.customTailPitch(t,.42f)-SledGaitMath.customTailPitch(t+.1f,.42f))<.002f,"smooth custom tail pitch");
         }
         check(SledGaitMath.tailLift(Float.NaN,0,0,false)==0,"invalid tail age");
         System.out.println("PASS");

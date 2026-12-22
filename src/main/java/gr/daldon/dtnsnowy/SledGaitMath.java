@@ -35,11 +35,22 @@ public final class SledGaitMath {
         float spread = 0.24f + 0.20f*smooth(speed/0.145f);
         return (float)Math.sin(age*0.39)*spread;
     }
-    /** Lift the hanging tail toward a rearward, slightly lowered carriage.
-     * Respect the already angled custom tail and authored rest rotation. */
+    /** Both original dogs use the same approximately 63-degree rearward
+     * tail-root pitch as the default wolf while hitched. DTN normalizes the
+     * root's initial rotation in correctInitalPose(), so a small additive lift
+     * cannot preserve the authored angle after resetAllPose(). */
+    public static float customTailPitch(float age, float speed) {
+        if (!Float.isFinite(age) || !Float.isFinite(speed)) return 1.10f;
+        return 1.10f + .055f*(float)Math.sin(age*.23f) + .065f*smooth(speed/.145f);
+    }
+
+    /** Return the correction from the actual current combined rest pitch.
+     * For Rocky and Leon, target an absolute final angle regardless of reset.
+     * Leave the previous conservative handling of all other breeds intact. */
     public static float tailLift(float age, float speed, float restPitch, boolean ownRig) {
         if (!Float.isFinite(age) || !Float.isFinite(speed) || !Float.isFinite(restPitch)) return 0;
-        float raise = ownRig ? .16f : Math.max(0f, Math.min(1.13f, 1.10f-restPitch));
+        if (ownRig) return customTailPitch(age,speed)-restPitch;
+        float raise = Math.max(0f, Math.min(1.13f, 1.10f-restPitch));
         return raise + .055f*(float)Math.sin(age*.23f) + .065f*smooth(speed/.145f);
     }
     public static float lift(float phase, float speed, boolean hind) {

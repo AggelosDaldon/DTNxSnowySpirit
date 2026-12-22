@@ -31,7 +31,7 @@ def geometry(model,pose=None):
         if p['id']=='dtn_snowy_tongue' and p['id'] not in pose:return
         pivot=np.array(p['pivot'],float)
         extra=pose.get(p['id'],([0,0,0],[0,0,0]))
-        r=R(p.get('rotation',[0,0,0]))@R(extra[0]); shift=np.array(extra[1])
+        r=R(extra[0]) if len(extra)>2 and extra[2] else R(p.get('rotation',[0,0,0]))@R(extra[0]); shift=np.array(extra[1])
         newM=M@r; newt=t+M@(pivot+shift-r@pivot)
         for c in p.get('cubes',[]):
             for n,pts,uv in cuboid_faces(c):fs.append((newM@np.array(n),pts@newM.T+newt,uv))

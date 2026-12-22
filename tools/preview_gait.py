@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline rig preview of the 0.3.5 bounded walk/trot (not a game capture)."""
+"""Offline rig preview of the 0.3.7 bounded walk/trot (not a game capture)."""
 from preview_dogs import *
 import math
 
@@ -14,7 +14,8 @@ def pose(phase,speed,age):
         angle=math.cos(p)*amp*(.88 if hind else 1)
         lift=.28*smooth(speed/.145)*max(0,math.sin(p))-min(.35,5*(1-math.cos(angle)))*max(0,-math.sin(p))
         result[name]=([-math.degrees(angle),0,0],[0,lift,0])
-    result['tail']=([0,-math.degrees(math.sin(age*.39)*(.24+.20*smooth(speed/.145))),0],[0,0,0])
+    pitch=1.10+.055*math.sin(age*.23)+.065*smooth(speed/.145)
+    result['tail']=([-math.degrees(pitch),-math.degrees(math.sin(age*.39)*(.24+.20*smooth(speed/.145))),0],[0,0,0],True)
     mouth=min(.32,speed*2.7)
     result['snout_lower']=([-math.degrees(mouth),0,0],[0,0,0])
     if mouth>.13:result['dtn_snowy_tongue']=([0,0,0],[0,0,0])
@@ -37,5 +38,5 @@ def main():
             render(img,m,t,(x+12,100,358,196),[1.2,.65,-1.7],pose=pose(phase,speed,tick),zoom=12.8*m['props']['scale'],fixed_camera=True)
         dr.text((22,313),f"{'REST' if speed==0 else 'WALK' if speed<.10 else 'TROT'}  |  {min(.50,speed*3.0)*20/math.tau:.2f} stride cycles/s",font=font(14,True),fill='#5b635b')
         frames.append(img)
-    out=OUT/'Rocky_and_Leon_Sled_Gait_v0.3.5.gif';frames[0].save(out,save_all=True,append_images=frames[1:],loop=0,duration=50,optimize=True);print(out)
+    out=OUT/'Rocky_and_Leon_Sled_Gait_v0.3.7.gif';frames[0].save(out,save_all=True,append_images=frames[1:],loop=0,duration=50,optimize=True);print(out)
 if __name__=='__main__':main()

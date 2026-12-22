@@ -43,8 +43,9 @@ public abstract class DogModelMixin {
             // The tail has its own age-driven clock, independent of leg cadence.
             if (model.tail != null) {
                 // Default DTN tail cuboids hang along +Y in model coordinates.
-                // Pitch the root back first, then wag around Y. Preserve authored
-                // breed geometry and avoid over-raising already curled/custom tails.
+                // DTN clears the root's baked rotation on model initialization.
+                // Rocky/Leon target the wolf's actual rearward pitch instead of
+                // assuming the custom authored pitch survives resetAllPose().
                 ModelPart realTail = model.searchForPartWithName("real_tail").orElse(null);
                 float rest = model.tail.f_104203_ + (realTail == null ? 0f : realTail.f_104203_);
                 model.tail.f_104203_ += SledGaitMath.tailLift(age, speed, rest, ownRig);

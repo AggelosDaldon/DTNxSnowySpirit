@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "gr.daldon.dtnsnowy.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["DogMixin", "SledMixin"],
+  "client": ["DogRendererMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All Rights Reserved"
+[[mods]]
+modId="dtnxsnowyspirit"
+version="0.1.0"
+displayName="DTN x Snowy Spirit"
+authors="AggelosDaldon"
+description='''An independent compatibility addon for Doggy Talents Next dogs and Snowy Spirit sleds.'''
+
+[[dependencies.dtnxsnowyspirit]]
+modId="forge"
+mandatory=true
+versionRange="[47,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.dtnxsnowyspirit]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.dtnxsnowyspirit]]
+modId="doggytalents"
+mandatory=true
+versionRange="[1.19.3]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.dtnxsnowyspirit]]
+modId="snowyspirit"
+mandatory=true
+versionRange="[1.20-3.0.12]"
+ordering="AFTER"
+side="BOTH"

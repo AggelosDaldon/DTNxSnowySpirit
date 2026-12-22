@@ -133,3 +133,7 @@ mappings. No original mod classes or assets are copied into the addon.
   still applies; default 1.25 blocks.
 
 User-provided 0.2.0 logs show Minecraft reached startup, but the addon resource pack was skipped because of missing metadata. The 0.2.1 resource fix and 0.3.0 revised assets, collar and animation hooks still require a game test.
+
+### 0.3.4 — universal DTN sled gait
+- Reduced sustained maximum cadence from 2.42 to 1.59 full cycles/sec, smaller swing amplitude and softer transitions.
+- A conservative paw lift is now applied to every DTN model, including installed custom breeds, only while attached as the actual puller. Native non-sled animations remain unchanged.

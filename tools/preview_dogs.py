@@ -5,7 +5,7 @@ This is a geometry/texture preview, not a capture of Minecraft's animation rende
 from pathlib import Path
 import math,json,sys,zipfile
 import numpy as np
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageDraw,ImageFont,ImageChops
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'src/main/resources/assets/dtnxsnowyspirit'
 OUT=ROOT/'build/preview'
@@ -28,6 +28,7 @@ def geometry(model,pose=None):
     if pose is None:pose={}
     fs=[]
     def visit(p,M,t):
+        if p['id']=='dtn_snowy_tongue' and p['id'] not in pose:return
         pivot=np.array(p['pivot'],float)
         extra=pose.get(p['id'],([0,0,0],[0,0,0]))
         r=R(p.get('rotation',[0,0,0]))@R(extra[0]); shift=np.array(extra[1])
@@ -76,6 +77,10 @@ def render(img, model, tex, rect, camera, pose=None, zoom=None, shadow=True):
 def load(name):
     model=json.loads((ASSETS/f'doggytalents/dog_models/{name}.json').read_text())
     tex=Image.open(ASSETS/f'textures/entity/dog/{name}.png').convert('RGBA')
+    mask=Image.open(ASSETS/f'textures/entity/dog/{name}_collar.png').convert('RGBA')
+    dyed=ImageChops.multiply(mask.convert('RGB'),Image.new('RGB',mask.size,(151,42,38))).convert('RGBA')
+    dyed.putalpha(mask.getchannel('A'))
+    tex=Image.alpha_composite(tex,dyed)
     return model,tex
 def font(size,bold=False):
     for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf' if bold else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']:
@@ -90,7 +95,7 @@ if len(sys.argv)>1:
         p[0 if channel['type']=='rotation' else 1]=channel['keyframes'][0].get('value',[0,0,0])
 im=Image.new('RGB',(1600,920),'#f4f1ea');dr=ImageDraw.Draw(im)
 dr.text((48,34),'ROCKY & LEON',font=font(36,True),fill='#2b2c2c')
-dr.text((49,85),'DTN custom models • refined proportions • v0.2.2',font=font(20),fill='#66645e')
+dr.text((49,85),'DTN custom models • fitted collars, revised paws & jaw • v0.3.0',font=font(20),fill='#66645e')
 for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','Golden tan & cream')]:
     model,tex=load(name)
     dr.rounded_rectangle((36,y-14,1564,y+338),radius=18,fill='#ffffff',outline='#e3ded5',width=2)
@@ -98,12 +103,12 @@ for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','
     dr.text((60,y+44),description,font=font(17),fill='#77716a')
     render(im,model,tex,(255,y+32,310,262),[.95,.49,-1.3],zoom=15.4*model['props']['scale'])
     render(im,model,tex,(572,y+32,310,262),[1.9,.26,-.12],zoom=14.3*model['props']['scale'])
-    render(im,{'parts':[model['parts'][0]]},tex,(885,y+32,310,262),[.04,.10,-1.6],zoom=29,shadow=False)
+    render(im,model,tex,(885,y+32,310,262),[.32,.22,-1.6],pose={'snout_lower':([-36,0,0],[0,0,0]),'dtn_snowy_tongue':([0,0,0],[0,0,0])},zoom=15.4*model['props']['scale'])
     dr.text((360,y+307),'3/4 VIEW',font=font(15,True),fill='#77716a')
     dr.text((707,y+307),'SIDE',font=font(15,True),fill='#77716a')
-    dr.text((976,y+307),'FACE CLOSE-UP',font=font(15,True),fill='#77716a')
+    dr.text((976,y+307),'JAW & TONGUE',font=font(15,True),fill='#77716a')
     if rest_pose:
         render(im,model,tex,(1200,y+32,330,262),[1.2,.65,-1.7],pose=rest_pose,zoom=14.2*model['props']['scale'])
         dr.text((1273,y+307),'REST POSE TEST',font=font(15,True),fill='#77716a')
-im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.2.2.png')
-print(OUT/'Rocky_and_Leon_Model_Preview_v0.2.2.png')
+im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.3.0.png')
+print(OUT/'Rocky_and_Leon_Model_Preview_v0.3.0.png')

@@ -1,0 +1,67 @@
+package gr.daldon.dtnsnowy.mixin;
+
+import doggytalents.client.entity.model.dog.DogModel;
+import doggytalents.common.entity.Dog;
+import doggytalents.api.anim.DogAnimation;
+import gr.daldon.dtnsnowy.SledGait;
+import net.mehvahdjukaar.snowyspirit.common.entity.SledEntity;
+import net.minecraft.client.model.geom.ModelPart;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Sled puller gait + original Rocky/Leon movable lower jaw. */
+@Mixin(value = DogModel.class, remap = false)
+public abstract class DogModelMixin {
+    @Inject(method = "setupAnim(Ldoggytalents/common/entity/Dog;FFFFF)V",
+            at = @At("RETURN"), remap = false)
+    private void dtnSnowy$animate(Dog dog, float limbSwing, float limbSwingAmount, float age,
+                                float yaw, float pitch, CallbackInfo ci) {
+        DogModel model = (DogModel)(Object)this;
+        boolean pulling = dog.m_20202_() instanceof SledEntity sled && sled.isMyPuller(dog);
+        float speed = 0, open = 0;
+        boolean showTongue = false;
+        if (pulling && dog instanceof SledGait gait) {
+            float partial = Math.max(0, Math.min(1, age-dog.f_19797_));
+            speed = gait.dtnSnowy$speed(partial);
+            float phase = gait.dtnSnowy$phase(partial);
+            float amplitude = Math.min(0.95f, speed*8.0f);
+            float swing = (float)Math.cos(phase)*amplitude;
+            // Do not blend with seated/passenger pose. Preserve the bind
+            // pose and only layer locomotion over it.
+            model.resetAllPose();
+            model.legFrontLeft.f_104203_ += swing;
+            model.legBackRight.f_104203_ += swing;
+            model.legFrontRight.f_104203_ -= swing;
+            model.legBackLeft.f_104203_ -= swing;
+            model.head.f_104203_ += Math.max(-0.15f,Math.min(0.20f,pitch*0.008f));
+            model.head.f_104204_ += Math.max(-0.21f,Math.min(0.21f,yaw*0.008f));
+            model.tail.f_104204_ += (float)Math.sin(phase*0.5f)*amplitude*0.18f;
+            open = Math.min(0.32f,speed*2.7f);
+            showTongue = open > 0.13f;
+        } else {
+            DogAnimation anim = dog.getAnim();
+            float duration = Math.max(1, anim.getLengthTicks()*50.0f);
+            float t = Math.max(0,Math.min(1,dog.animationManager.animationState.getAccumulatedTimeMillis()/duration));
+            float pulse = (float)Math.sin(Math.PI * t);
+            switch (anim.name()) {
+                case "STRETCH": open = 0.72f*pulse; showTongue = open > 0.28f; break;
+                case "HOWL": open = 0.62f*pulse; break;
+                case "PLAY_WITH_MEH": case "GREET": case "BELLY_RUB":
+                    open = 0.38f*pulse; showTongue = open > 0.16f; break;
+                case "SNIFF_SNEEZE": open = 0.42f*pulse; break;
+                case "PROTEST": open = 0.35f*pulse; break;
+                default: break;
+            }
+        }
+        // Scope mouth additions to our models (other DTN breeds keep
+        // their independently-authored original mouth animations).
+        ModelPart tongue = model.searchForPartWithName("dtn_snowy_tongue").orElse(null);
+        if (tongue != null) {
+            ModelPart jaw = model.searchForPartWithName("snout_lower").orElse(null);
+            if (jaw != null) jaw.f_104203_ += open;
+            tongue.f_104207_ = showTongue;
+        }
+    }
+}

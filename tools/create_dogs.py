@@ -35,11 +35,66 @@ PALETTE={
 'rocky_nose':('121315','29282a','545455'),
 'leon_nose':('392728','80574f','bd9080'),
 'mouth':('261d1e','46302b','705052'),
+'pink_tongue':('8f4147','c66a73','e48b93'),
+'collar':('b7b7b7','eeeeee','ffffff'),
 }
+def _dot(a,b):return sum(x*y for x,y in zip(a,b))
+def _add(a,b):return tuple(x+y for x,y in zip(a,b))
+def _sub(a,b):return tuple(x-y for x,y in zip(a,b))
+def _mul(m,p):return tuple(_dot(r,p) for r in m)
+def _product(a,b):return tuple(tuple(_dot(r,c) for c in zip(*b)) for r in a)
+def _rotation(rot):
+    x,y,z=map(math.radians,rot);cx,sx=math.cos(x),math.sin(x);cy,sy=math.cos(y),math.sin(y);cz,sz=math.cos(z),math.sin(z)
+    return _product(_product(((cz,-sz,0),(sz,cz,0),(0,0,1)),((cy,0,sy),(0,1,0),(-sy,0,cy))),((1,0,0),(0,cx,-sx),(0,sx,cx)))
+def separate_coplanar(parts):
+    """Separate overlapping coplanar outward faces in the bind pose.
+    This is a geometry check, not a guarantee against pose-dependent intersections."""
+    accepted=[];fixed=0
+    def faces(c,M,t):
+        i=c.get('inflate',0)
+        low=[v-i for v in c['from']]; high=[v+i for v in c['to']]
+        result=[]
+        for axis in range(3):
+            u,v=[k for k in range(3) if k!=axis]
+            for sign in (-1,1):
+                n=_mul(M,tuple(sign if k==axis else 0 for k in range(3)))
+                U=_mul(M,tuple(1 if k==u else 0 for k in range(3))); V=_mul(M,tuple(1 if k==v else 0 for k in range(3)))
+                corners=[]
+                for A in (low[u],high[u]):
+                    for B in (low[v],high[v]):
+                        p=[0.,0.,0.];p[axis]=low[axis] if sign<0 else high[axis];p[u]=A;p[v]=B
+                        corners.append(_add(_mul(M,p),t))
+                result.append((n,U,V,_dot(n,corners[0]),corners))
+        return result
+    def collides(fs):
+        for n,U,V,d,pts in fs:
+            for n2,U2,V2,d2,pts2 in accepted:
+                if _dot(n,n2)<.999999 or abs(d-d2)>.009:continue
+                overlap=True
+                for ax in (U,V,U2,V2):
+                    a=[_dot(ax,p) for p in pts];b=[_dot(ax,p) for p in pts2]
+                    if min(max(a),max(b))-max(min(a),min(b))<.025:overlap=False;break
+                if overlap:return True
+        return False
+    def visit(p,M,t):
+        nonlocal fixed
+        r=_rotation(p.get('rotation',[0,0,0]));pivot=p['pivot']
+        newM=_product(M,r); newt=_add(t,_mul(M,_sub(pivot,_mul(r,pivot))))
+        for c in p.get('cubes',[]):
+            old=c.get('inflate',0);fs=faces(c,newM,newt)
+            if collides(fs):
+                for step in range(1,11):
+                    c['inflate']=round(old+step*.024,4)
+                    fs=faces(c,newM,newt)
+                    if not collides(fs):fixed+=1;break
+            accepted.extend(fs)
+        for child in p.get('children',[]):visit(child,newM,newt)
+    for p in parts:visit(p,((1,0,0),(0,1,0),(0,0,1)),(0,0,0))
+    return fixed
 class Atlas:
     def __init__(self,breed):
         self.breed=breed;self.im=Image.new('RGBA',(SIZE,SIZE),(0,0,0,0))
-        self.x=1;self.y=1;self.row=0;self.seed=0;self.cubes=[]
+        self.x=1;self.y=1;self.row=0;self.seed=0;self.cubes=[];self.collar=Image.new('RGBA',(SIZE,SIZE),(0,0,0,0))
     def color(self,mat,face,x,y,w,h,tag):
         rng=random.Random(self.seed*9349 + x*3127 + y*7121 + sum(map(ord,face))*17)
         dark,mid,light=map(rgb,PALETTE[mat])
@@ -53,46 +108,50 @@ class Atlas:
         if 'nose' in mat:
             if face=='north' and y==0:c=mix(mid,light,.50)
             if face=='north' and x in (0,w-1) and y==h-1:c=dark
-        if tag=='head':
+        if tag in ('head','rocky_crown','rocky_cheek'):
             if self.breed=='rocky':
-                # Dark cap and floppy dark ears, pale irregular central blaze and eyebrows.
+                # Salt-and-pepper crown, soft beige brows, dark outer
+                # temples and a gray central streak instead of a solid mask.
                 if face=='up':
-                    c=mix(rgb('403833'),rgb('a99a85'),.58 if x in (w//2-1,w//2) else .12+(v*.15))
+                    c=mix(rgb('403833'),rgb('a99a85'),.58 if x==w//2 else .12+(v*.15))
                 elif face=='north':
-                    if y==0:
-                        c=rgb('9e9181') if x in (w//2-1,w//2) else rgb('423932')
+                    if tag=='rocky_crown' or y==0:
+                        c=mix(rgb('736b61'),rgb('a49786'),v*.42) if x==w//2 else mix(rgb('403833'),rgb('77695c'),v*.30)
                     elif y==1:
-                        c=mix(c,rgb('e4c7a0'),.55) if x not in (0,w-1) else rgb('655348')
-                    elif x in (w//2-1,w//2):
-                        c=mix(c,rgb('ded0b8'),.45)
+                        c=mix(c,rgb('d8c2a2'),.42) if x not in (0,w-1) else rgb('66594c')
+                    elif x==w//2:
+                        c=mix(c,rgb('c6c1b6'),.40)
                     elif x in (0,w-1):
-                        c=mix(c,rgb('665447'),.42)
+                        c=mix(c,rgb('716253'),.38)
                 elif face in ('east','west','south'):
-                    c=mix(c,rgb('4c4139'),.63 if y<3 else .29)
+                    c=mix(c,rgb('4c4139'),.78 if y<3 else .45)
             elif face=='north':
-                # Leon's white nose stripe narrows up the forehead.
                 if x==w//2-1 and y>=2:c=mix(c,rgb('fff1d9'),.88)
                 if x==w//2 and y>=3:c=mix(c,rgb('fff1d9'),.86)
                 if y==1 and x in (1,w-2):c=mix(c,rgb('f6c88d'),.35)
         if tag in ('eye_left','eye_right'):
             if face=='north':
-                # Dark brown iris with a small off-white reflection at
-                # the upper outer corner and a muted warm iris around it.
+                # Compact, soft dark-brown eye with very restrained pale
+                # reflection. Dark rim blends into fur, not a black square.
                 pixels=[
-                    ['3b291e','755840','30221d'],
-                    ['67452e','1c1513','321e17'],
-                    ['241a17','553724','211817']]
+                    ['4b3529','6a4d39','4b3529'],
+                    ['38271e','1e1613','3d2a20'],
+                    ['4b3425','332019','4b3425']]
                 outer=2 if tag=='eye_left' else 0
-                if y==0 and x==outer:return rgb('f4ecdf')+(255,)
-                if y==1 and x==outer:return rgb('8b6a4e')+(255,)
+                if y==0 and x==outer:return rgb('d6cbb7')+(255,)
                 return rgb(pixels[y][x])+(255,)
             return shade(dark,3)+(255,)
+        if tag=='rocky_bridge':
+            if face in ('north','up'):
+                c=mix(c,rgb('908a7d'),.60)
         if tag=='upper_muzzle' and face=='north':
             if self.breed=='leon':c=mix(c,rgb('f2e7d6'),.36)
         if tag=='paw' and face=='north' and y==h-1:
             if x%2==0:c=mix(c,dark,.38)
         if 'leon' in mat and tag=='leg' and y>=h-2 and face in ('north','west','east','south'):
             c=mix(c,rgb('e9d8bb'),.65)
+        if (tag=='collar_head' and face in ('north','south')) or (tag=='collar_body' and face in ('up','down')):return (0,0,0,0)
+        if tag=='tongue' and face=='up':c=rgb('c66a73') if x==0 else rgb('a6545b')
         if tag=='jaw' and face=='up':c=rgb('563d3e')
         if tag=='upper_muzzle' and face=='down':c=rgb('413334')
         return shade(c, rng.choice((-5,-3,0,0,3,5)))+(255,)
@@ -110,7 +169,7 @@ class Atlas:
         for face,(a,b,fw,fh) in rectangles.items():
             for j in range(fh):
                 for i in range(fw):
-                    self.im.putpixel((a+i,b+j),self.color(mat,face,i,j,fw,fh,tag))
+                    (self.collar if mat=='collar' else self.im).putpixel((a+i,b+j),self.color(mat,face,i,j,fw,fh,tag))
         cube={'from':fr,'to':to,'uv':[u,v]}
         if inflate is not None:cube['inflate']=inflate
         return cube
@@ -120,65 +179,83 @@ class Atlas:
         px,py,pz=pivot;x0,y0,z0=fr;x1,y1,z1=to
         return self.cube((x0,py-(z1-pz),pz+(y0-py)),(x1,py-(z0-pz),pz+(y1-py)),mat,tag,inflate)
     def finish(self,name,parts,scale):
+        fixed=separate_coplanar(parts)
+        print(name, 'separated', fixed, 'coplanar cubes')
         model={'parts':parts,'props':{'scale':scale,'scale_baby':True,'accessory_props':{'use_default_model':True}},'texture_size':[SIZE,SIZE]}
         folder=ASSETS/'doggytalents/dog_models';folder.mkdir(parents=True,exist_ok=True)
         (folder/f'{name}.json').write_text(json.dumps(model,indent=2)+'\n')
         tex=ASSETS/'textures/entity/dog';tex.mkdir(parents=True,exist_ok=True)
         self.im.save(tex/f'{name}.png')
+        self.collar.save(tex/f'{name}_collar.png')
         return model,self.im
+def collar_ring(a,parent_p,center,width,height,depth,body_space=False):
+    # A single open-ended surface shell: no front/back cap, no crossing
+    # strips or overlapping collar faces. Dedicated overlay texture only.
+    x,y,z=center; hw=width/2;hh=height/2;hd=depth/2
+    lo=(x-hw,y-hh,z-hd);hi=(x+hw,y+hh,z+hd)
+    c=(a.bodycube(lo,hi,parent_p,'collar','collar_body',inflate=.16)
+       if body_space else a.cube(lo,hi,'collar','collar_head',inflate=.16))
+    return part('dtn_snowy_collar',parent_p,[c])
 def eye_pair(a,breed,center_x,center_y,front):
     # Each eye has a shallow inset face; its 3x3 painted iris is smaller
     # than two full model units. All eye geometry follows real_head.
     eyes=[]
     for sign,label in [(-1,'eye_left'),(1,'eye_right')]:
         x=sign*center_x
-        eyes.append(a.cube((x-1.5,center_y-1.5,front-1.22),
-                           (x+1.5,center_y+1.5,front+.78),
-                           breed+'_eye',label,inflate=-.80))
+        # Actual visible eye is under one model pixel across, with the
+        # rear of its cuboid hidden inside the skull.
+        eyes.append(a.cube((x-1.5,center_y-1.5,front-1.17),
+                           (x+1.5,center_y+1.5,front+1.83),
+                           breed+'_eye',label,inflate=-1.02))
     return eyes
 def rocky():
     a=Atlas('rocky');c=a.cube;b=a.bodycube
     hp=(0,10.8,-7.0)
     # All head fur is on the head/ear bones, all muzzle and chin fur on movable jaw bones.
-    head_cubes=[c((-2.5,8.7,-10.65),(2.5,15.7,-4.65),'rocky_face','head'),
-      c((-2.55,9.3,-10.25),(-1.55,13.3,-7.25),'rocky_scruff',inflate=-.17),
-      c((1.55,9.3,-10.25),(2.55,13.3,-7.25),'rocky_scruff',inflate=-.17),
-      *eye_pair(a,'rocky',1.45,12.85,-10.65)]
+    head_cubes=[
+      c((-2.5,10.2,-10.0),(2.5,15.2,-5.0),'rocky_face','head'),
+      c((-2.0,8.5,-9.8),(2.0,11.5,-4.8),'rocky_face','rocky_cheek'),
+      c((-2.45,9.2,-9.75),(-1.45,12.2,-6.75),'rocky_scruff',inflate=-.18),
+      c((1.45,9.2,-9.75),(2.45,12.2,-6.75),'rocky_scruff',inflate=-.18),
+      *eye_pair(a,'rocky',1.45,12.45,-10.0)]
     ears=[]
     for side,sign in [('right',1),('left',-1)]:
         def xx(lo,hi):return (lo,hi) if sign==1 else (-hi,-lo)
-        lo,hi=xx(1.95,3.95);lo2,hi2=xx(2.5,3.5)
-        ears.append(part(side+'_ear',(sign*2.15,15.0,-8.1),[
-         c((lo,10.6,-9.6),(hi,15.6,-6.6),'rocky_ear',inflate=-.18),
-         c((lo2,9.8,-9.35),(hi2,12.8,-7.35),'rocky_ear',inflate=-.08)],rot=(3,0,sign*4)))
-    jaw_p=(0,10.15,-10.2)
-    upper=[c((-1.5,9.3,-14.5),(1.5,11.3,-10.5),'rocky_beard','upper_muzzle'),
-      c((-1.0,10.95,-13.6),(1.0,11.95,-10.6),'rocky_face'),
-      c((-1,9.7,-15.15),(1,10.7,-14.15),'rocky_nose',inflate=-.10),
-      c((-1.95,8.9,-13.9),(-.95,10.9,-10.9),'rocky_beard',inflate=-.15),
-      c((.95,8.9,-13.9),(1.95,10.9,-10.9),'rocky_beard',inflate=-.15)]
-    lower=[c((-1.5,8.30,-14.15),(1.5,9.30,-10.15),'rocky_beard','jaw'),
-      c((-1.45,7.65,-13.65),(-.45,8.65,-10.65),'rocky_beard',inflate=-.12),
-      c((.45,7.65,-13.65),(1.45,8.65,-10.65),'rocky_beard',inflate=-.12),
-      c((-.5,7.45,-13.75),(.5,8.45,-10.75),'rocky_beard',inflate=-.09)]
-    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.15,-10.35),lower)])
+        lo,hi=xx(1.95,3.95);lo2,hi2=xx(2.40,3.40)
+        ears.append(part(side+'_ear',(sign*2.15,14.7,-7.95),[
+         c((lo,10.4,-9.3),(hi,15.4,-6.3),'rocky_ear',inflate=-.25),
+         c((lo2,9.8,-9.0),(hi2,12.8,-7.0),'rocky_ear',inflate=-.12)],rot=(4,0,sign*4)))
+    jaw_p=(0,10.1,-9.8)
+    upper=[c((-1.5,9.25,-13.7),(1.5,11.25,-9.7),'rocky_beard','upper_muzzle',inflate=-.12),
+      c((-1.0,10.65,-13.25),(1.0,11.65,-10.25),'rocky_face','rocky_bridge',inflate=-.07),
+      c((-1,9.65,-14.35),(1,10.65,-13.35),'rocky_nose',inflate=-.14),
+      c((-1.95,9.0,-13.3),(-.95,11.0,-10.3),'rocky_beard',inflate=-.16),
+      c((.95,9.0,-13.3),(1.95,11.0,-10.3),'rocky_beard',inflate=-.16)]
+    lower=[c((-1.5,8.25,-13.4),(1.5,9.25,-9.4),'rocky_beard','jaw',inflate=-.06),
+      c((-1.35,7.85,-13.0),(-.35,8.85,-10.0),'rocky_beard',inflate=-.11),
+      c((.35,7.85,-13.0),(1.35,8.85,-10.0),'rocky_beard',inflate=-.11)]
+    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.15,-9.8),lower,children=[part('dtn_snowy_tongue',(0,9.10,-11.65),[c((-1,8.85,-13.75),(1,9.85,-10.75),'pink_tongue','tongue',inflate=-.32)])])])
     head=part('head',hp,children=[part('real_head',hp,head_cubes,[*ears,snout])])
     bp=(0,10,2); up=(0,10,-3)
     body=part('body',bp,[b((-3.5,7.3,-1),(3.5,13.3,5),bp,'rocky_coat'),
      b((-3,8.1,4.7),(3,13.1,9.7),bp,'rocky_coat'),
-     b((-3.8,8.1,.1),(-2.8,12.1,5.1),bp,'rocky_scruff'),
-     b((2.8,8.1,.1),(3.8,12.1,5.1),bp,'rocky_scruff')],rot=(-90,0,0))
-    chest=part('upper_body',up,[b((-3.5,7,-6),(3.5,13,1),up,'rocky_coat'),
-     b((-3.6,6.2,-6.4),(3.4,10.2,-3.4),up,'rocky_chest'),
-     b((-3,12.5,-5),(3,14.5,0),up,'rocky_scruff'),
-     b((-3.8,7.4,-5.2),(-2.8,11.4,-1.2),up,'rocky_scruff'),
-     b((2.8,7.5,-5.2),(3.8,11.5,-1.2),up,'rocky_scruff')],rot=(-90,0,0))
+     b((-3.8,8.1,.1),(-2.8,12.1,5.1),bp,'rocky_coat'),
+     b((2.8,8.1,.1),(3.8,12.1,5.1),bp,'rocky_coat')],rot=(-90,0,0))
+    chest=part('upper_body',up,[b((-3.5,7,-4.75),(3.5,13,1.25),up,'rocky_coat'),
+     b((-3,6.35,-4.95),(3,10.35,-2.95),up,'rocky_chest',inflate=.045),
+     b((-3,12.5,-4.6),(3,14.5,.4),up,'rocky_coat',inflate=-.025),
+     b((-3.65,7.4,-4.5),(-2.65,11.4,-.5),up,'rocky_coat',inflate=.025),
+     b((2.65,7.45,-4.5),(3.65,11.45,-.5),up,'rocky_coat',inflate=.035),
+     b((-2.5,8.0,-7.2),(2.5,14.0,-3.2),up,'rocky_coat',inflate=-.035),
+     b((-2.0,7.45,-7.3),(2.0,9.45,-4.3),up,'rocky_chest',inflate=-.045)],
+     children=[collar_ring(a,up,(0,10.65,-6.0),5,7,1,True)],rot=(-90,0,0))
     legs=[]
     for name,x,z in [('right_front_leg',2,-4),('left_front_leg',-2,-4),('right_hind_leg',1.8,7.1),('left_hind_leg',-1.8,7.1)]:
         legs.append(part(name,(x,8,z),[
-         c((x-1,0,z-1),(x+1,8,z+1),'rocky_paw','leg'),
-         c((x-1.5,5,z-1.5),(x+1.5,8,z+1.5),'rocky_scruff'),
-         c((x-1.5,0,z-1.8),(x+1.5,2,z+1.2),'rocky_paw','paw')]))
+         c((x-1,1.15,z-1),(x+1,8.15,z+1),'rocky_paw','leg',inflate=-.045),
+         c((x-1.5,5.05,z-1.5),(x+1.5,8.05,z+1.5),'rocky_scruff',inflate=-.08),
+         c((x-1.5,-.19,z-1.65),(x+1.5,1.81,z+1.35),'rocky_paw','paw',inflate=-.22),
+         c((x-1.0,-.075,z-2.0),(x+1.0,.925,z+1.0),'rocky_paw','paw',inflate=-.075)]))
     tailp=(0,12,8.2)
     tail=part('tail',tailp,children=[part('real_tail',tailp,[
      c((-1.5,7,6.7),(1.5,12,9.7),'rocky_coat'),
@@ -189,7 +266,7 @@ def leon():
     a=Atlas('leon');c=a.cube;b=a.bodycube
     hp=(0,10.5,-7)
     head_cubes=[c((-3,8.7,-9.2),(3,14.7,-4.2),'leon_face','head'),
-      *eye_pair(a,'leon',1.72,12.23,-9.2)]
+      *eye_pair(a,'leon',1.72,12.48,-9.2)]
     ears=[]
     for side,s in [('right',1),('left',-1)]:
         def xx(lo,hi):return (lo,hi) if s==1 else (-hi,-lo)
@@ -202,7 +279,7 @@ def leon():
       c((-1.0,11.2,-11.7),(1.0,12.2,-8.7),'leon_muzzle'),
       c((-1,10.2,-13.4),(1,11.2,-12.4),'leon_nose')]
     lower=[c((-1.5,8.7,-12.4),(1.5,9.7,-8.4),'leon_muzzle','jaw')]
-    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.4,-9),lower)])
+    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.4,-9),lower,children=[part('dtn_snowy_tongue',(0,9.55,-10.8),[c((-1,9.0,-13.0),(1,10.0,-10.0),'pink_tongue','tongue',inflate=-.32)])])])
     # Extend the skull forward while preserving the original head pivot at
     # the neck/shoulder joint; all facial and ear joints travel with the skull.
     dy,dz=1.65,-2.65
@@ -221,7 +298,7 @@ def leon():
     # the chest so head motion won't leave an exposed gap.
     neck=[c((-2.0,10.0,-8.8),(2.0,15.0,-4.8),'leon_coat',inflate=-.10),
           c((-1.5,8.8,-8.8),(1.5,11.8,-4.8),'leon_chest',inflate=-.12)]
-    head=part('head',hp,neck,children=[part('real_head',hp,head_cubes,[*ears,snout])])
+    head=part('head',hp,neck,children=[part('real_head',hp,head_cubes,[*ears,snout]), collar_ring(a,hp,(0,11.90,-7.05),4,7,1)])
     bp=(0,10,2);up=(0,10,-3)
     body=part('body',bp,[b((-3.5,7.6,-1),(3.5,13.6,5),bp,'leon_coat'),
        b((-3,8.5,4.2),(3,13.5,9.2),bp,'leon_coat'),

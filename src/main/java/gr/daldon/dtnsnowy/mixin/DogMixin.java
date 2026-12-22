@@ -11,14 +11,57 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import gr.daldon.dtnsnowy.SledGait;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = Dog.class, remap = false)
-public abstract class DogMixin extends AbstractDog {
+public abstract class DogMixin extends AbstractDog implements SledGait {
     protected DogMixin(EntityType<?> type, Level level) { super(type, level); }
 
+
+    @Unique private Entity dtnSnowy$lastSled;
+    @Unique private double dtnSnowy$lastX, dtnSnowy$lastZ;
+    @Unique private float dtnSnowy$gaitPhase, dtnSnowy$oldPhase, dtnSnowy$gaitSpeed, dtnSnowy$oldSpeed;
+
+    @Inject(method = "m_8119_", at = @At("TAIL"), remap = false)
+    private void dtnSnowy$updateSledGait(CallbackInfo ci) {
+        if (!m_9236_().f_46443_) return;
+        Entity vehicle = m_20202_();
+        if (!(vehicle instanceof SledEntity sled) || !sled.isMyPuller(this)) {
+            dtnSnowy$lastSled = null;
+            dtnSnowy$oldPhase = dtnSnowy$gaitPhase = 0;
+            dtnSnowy$oldSpeed = dtnSnowy$gaitSpeed = 0;
+            return;
+        }
+        double x = sled.m_20185_(), z = sled.m_20189_();
+        if (dtnSnowy$lastSled != sled) {
+            dtnSnowy$lastSled = sled;
+            dtnSnowy$lastX = x;
+            dtnSnowy$lastZ = z;
+        }
+        float distance = (float)Math.min(1.0, Math.hypot(x-dtnSnowy$lastX, z-dtnSnowy$lastZ));
+        dtnSnowy$lastX = x;
+        dtnSnowy$lastZ = z;
+        dtnSnowy$oldPhase = dtnSnowy$gaitPhase;
+        dtnSnowy$oldSpeed = dtnSnowy$gaitSpeed;
+        dtnSnowy$gaitSpeed += (distance-dtnSnowy$gaitSpeed)*0.45f;
+        dtnSnowy$gaitPhase += distance*8.5f;
+        if (dtnSnowy$gaitPhase > 628.3185f) {
+            dtnSnowy$gaitPhase -= 628.3185f;
+            dtnSnowy$oldPhase -= 628.3185f;
+        }
+    }
+
+    @Override public float dtnSnowy$phase(float partial) {
+        return dtnSnowy$oldPhase+(dtnSnowy$gaitPhase-dtnSnowy$oldPhase)*partial;
+    }
+    @Override public float dtnSnowy$speed(float partial) {
+        return dtnSnowy$oldSpeed+(dtnSnowy$gaitSpeed-dtnSnowy$oldSpeed)*partial;
+    }
 
     /** @author Daldon
      * @reason Restore the vanilla lead interaction only for the dog's owner.

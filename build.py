@@ -13,6 +13,8 @@ STUBS = {
 "doggytalents.api.events.RegisterDogSkinJsonPathEvent": "import net.minecraft.resources.ResourceLocation; public class RegisterDogSkinJsonPathEvent { public void register(ResourceLocation path){throw new UnsupportedOperationException();} }",
 "net.minecraftforge.fml.common.Mod": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface Mod { String value(); @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) @interface EventBusSubscriber { String modid(); Bus bus(); net.minecraftforge.api.distmarker.Dist[] value(); enum Bus { FORGE, MOD } } }""",
 "org.spongepowered.asm.mixin.Mixin": """import java.lang.annotation.*; @Retention(RetentionPolicy.CLASS) @Target(ElementType.TYPE) public @interface Mixin { Class<?>[] value(); boolean remap() default true; }""",
+"org.spongepowered.asm.mixin.Unique": "import java.lang.annotation.*; @Retention(RetentionPolicy.CLASS) @Target({ElementType.METHOD,ElementType.FIELD}) public @interface Unique {}",
+"org.spongepowered.asm.mixin.injection.callback.CallbackInfo": "public class CallbackInfo { public void cancel(){} }",
 "org.spongepowered.asm.mixin.Overwrite": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface Overwrite { boolean remap() default true; }""",
 "org.spongepowered.asm.mixin.injection.At": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface At { String value(); String target() default ""; boolean remap() default true; }""",
 "org.spongepowered.asm.mixin.injection.Inject": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface Inject { String[] method(); At[] at(); boolean cancellable() default false; boolean remap() default true; }""",
@@ -21,6 +23,9 @@ STUBS = {
 "net.minecraft.world.level.Level": "public class Level { public boolean f_46443_; }",
 "net.minecraft.world.entity.EntityType": "public class EntityType<T> {}",
 "net.minecraft.world.entity.Entity": """import java.util.UUID; import net.minecraft.world.level.Level; public class Entity {
+public int f_19797_;
+public double m_20185_(){throw new UnsupportedOperationException();}
+public double m_20189_(){throw new UnsupportedOperationException();}
 public UUID m_20148_(){throw new UnsupportedOperationException();}
 public boolean m_6144_(){throw new UnsupportedOperationException();}
 public boolean m_20159_(){throw new UnsupportedOperationException();}
@@ -46,11 +51,25 @@ public void m_21463_(Entity e,boolean b){throw new UnsupportedOperationException
 "doggytalents.common.entity.Dog": """import doggytalents.api.inferface.AbstractDog; public class Dog extends AbstractDog {
 public Dog(){super(null,null);}
 public enum RestingState { NONE }
+public doggytalents.common.entity.anim.DogAnimationManager animationManager;
+public doggytalents.api.anim.DogAnimation getAnim(){throw new UnsupportedOperationException();}
+public doggytalents.client.entity.skin.DogSkin getClientSkin(){throw new UnsupportedOperationException();}
 public void m_21839_(boolean v){throw new UnsupportedOperationException();}
 public void m_21837_(boolean v){throw new UnsupportedOperationException();}
 public void setDogRestingState(RestingState state){throw new UnsupportedOperationException();}
 public void resetTickTillRest(){throw new UnsupportedOperationException();}
 }""",
+"doggytalents.api.anim.DogAnimation": "public enum DogAnimation { NONE; public int getLengthTicks(){return 1;} }",
+"doggytalents.common.entity.anim.DogAnimationManager": "public class DogAnimationManager { public DogAnimationState animationState; }",
+"doggytalents.common.entity.anim.DogAnimationState": "public class DogAnimationState { public long getAccumulatedTimeMillis(){return 0;} }",
+"doggytalents.client.entity.skin.DogSkin": "public class DogSkin { public net.minecraft.resources.ResourceLocation getPath(){return null;} }",
+"net.minecraft.client.model.geom.ModelPart": "public class ModelPart { public float f_104203_, f_104204_; public boolean f_104207_; }",
+"doggytalents.client.entity.model.dog.DogModel": "public class DogModel { public net.minecraft.client.model.geom.ModelPart head, tail,legFrontLeft,legFrontRight,legBackLeft,legBackRight; public void resetAllPose(){} public java.util.Optional<net.minecraft.client.model.geom.ModelPart> searchForPartWithName(String name){return java.util.Optional.empty();} public boolean useDefaultModelForAccessories(){return false;} }",
+"doggytalents.client.entity.render.layer.accessory.DefaultAccessoryRenderer": "public class DefaultAccessoryRenderer {}",
+"doggytalents.api.registry.AccessoryType": "public class AccessoryType {}",
+"doggytalents.api.registry.Accessory": "public class Accessory { public AccessoryType getType(){return null;} }",
+"doggytalents.api.registry.AccessoryInstance": "public class AccessoryInstance { public Accessory getAccessory(){return null;} public net.minecraft.resources.ResourceLocation getModelTexture(doggytalents.api.inferface.AbstractDog dog){return null;} }",
+"doggytalents.DoggyAccessoryTypes": "public class DoggyAccessoryTypes { public static java.util.function.Supplier<doggytalents.api.registry.AccessoryType> COLLAR; }",
 "doggytalents.client.entity.render.DogRenderer": "public class DogRenderer {}",
 "net.mehvahdjukaar.snowyspirit.common.entity.SledEntity": """import net.minecraft.world.entity.Entity; public class SledEntity extends Entity { public boolean isMyPuller(Entity e){throw new UnsupportedOperationException();} }""",
 "com.mojang.blaze3d.vertex.PoseStack": "public class PoseStack {}",
@@ -69,7 +88,7 @@ def main():
         contracts.mkdir(); compiled.mkdir(); write_stubs(stubs)
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-d", str(contracts)] + [str(p) for p in stubs.rglob("*.java")])
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-classpath", str(contracts), "-d", str(compiled)] + [str(p) for p in (ROOT/"src/main/java").rglob("*.java")])
-        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.2.2.jar"
+        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.3.0.jar"
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as z:
             resource=ROOT/"src/main/resources"
@@ -82,6 +101,6 @@ def main():
                 z.write(p,p.relative_to(compiled).as_posix())
         with zipfile.ZipFile(output) as z:
             assert z.testzip() is None
-            assert len([n for n in z.namelist() if n.endswith(".class")]) == 5
+            assert len([n for n in z.namelist() if n.endswith(".class")]) == 8
         print(output)
 if __name__ == "__main__": main()

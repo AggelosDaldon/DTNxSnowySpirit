@@ -4,6 +4,29 @@ An independent Forge 1.20.1 compatibility addon authored by AggelosDaldon.
 It integrates Doggy Talents Next's Dog entity (including Better Dogs models)
 with the existing Snowy Spirit sled; neither original mod is redistributed.
 
+## Version 0.3.0 (fitted collars, sled gait & mouth animations)
+
+The earlier appearance improvements are included. Added breed-fitted
+open-ended collar overlay shells with separate transparent masks, preserving
+DTN's normal accessory-world rendering and dye tint. Some patterned collar
+textures are simplified to a plain band for these two original skins.
+Client gait now accumulates actual horizontal sled displacement each tick and
+uses a distance-driven diagonal trot for the actual DTN puller; idle fades out.
+Rocky and Leon have independently articulated lower jaws and visible tongues
+during selected animations (stretch/yawn-like opening, howl, play, greeting,
+and panting when pulling). Rocky's paws were tapered and given distinct toes.
+A bind-pose coplanar-face scan offsets overlapping exterior faces to reduce
+z-fighting. No other mobs are affected by the mouth or collar changes.
+
+## Appearance refinement (included in 0.3.0)
+
+Rocky's face was reshaped with a flat crown, tapered cheeks, narrower
+ears and muzzle, and more subdued gray/tan facial markings. The lateral
+body fur now uses the same charcoal palette as the back. Both sets of
+eyes are smaller, seated into the skull, and retain a restrained
+off-white reflection. Leon's body, head, neck, ears and coat are unchanged
+apart from his eyes. The DTN dependency remains mandatory in this release.
+
 ## Version 0.2.2 (head and neck proportions)
 
 Added off-white eye highlights to both original dogs. Rocky's head is
@@ -66,7 +89,7 @@ Use Python 3 and a Java 17+ JDK:
 ```sh
 python3 build.py
 ```
-Output: `build/libs/DTNxSnowySpirit-1.20.1-0.2.2.jar`.
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.3.0.jar`.
 
 Sources use Forge 1.20.1 production (SRG) method names. The build compiles
 against minimal compile-only API contracts, which are excluded from the JAR.
@@ -77,9 +100,9 @@ mappings. No original mod classes or assets are copied into the addon.
 - Compiled Java 17 class files, checked target method names/descriptors against
   the two supplied mod JARs, verified packaged metadata and archive integrity.
 - A full Forge client/dedicated-server launch was not available at build time.
-  Treat 0.2.2 as a test release: confirm hitching, detach/re-hitch, walk
+  Treat 0.3.0 as a test release: confirm hitching, detach/re-hitch, walk
   animation at speed, ownership checks, world reload and server tracking.
 - If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
   still applies; default 1.25 blocks.
 
-User-provided 0.2.0 logs show Minecraft reached startup, but the addon resource pack was skipped because of missing metadata. The 0.2.1 resource fix and 0.2.2 revised assets still require a game test.
+User-provided 0.2.0 logs show Minecraft reached startup, but the addon resource pack was skipped because of missing metadata. The 0.2.1 resource fix and 0.3.0 revised assets, collar and animation hooks still require a game test.

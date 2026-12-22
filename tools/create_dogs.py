@@ -130,16 +130,11 @@ class Atlas:
                 if x==w//2 and y>=3:c=mix(c,rgb('fff1d9'),.86)
                 if y==1 and x in (1,w-2):c=mix(c,rgb('f6c88d'),.35)
         if tag in ('eye_left','eye_right'):
-            # Original three-texel dog eyes inspired by the requested visual
-            # style: a large dark pupil, ivory sclera along the outer/lower
-            # rim, and no distracting brown border.  The two eyes mirror.
+            # Minimal Minecraft-style horizontal pair: one pale outer
+            # texel and one black inner texel. No rims or highlights.
             if face!='north':return (0,0,0,0)
-            outer_x=2-x if tag=='eye_left' else x
-            pixels=[
-                [(0,0,0,0),rgb('181413')+(255,),rgb('211b18')+(255,)],
-                [rgb('ede7dd')+(255,),rgb('100e0e')+(255,),rgb('151211')+(255,)],
-                [rgb('e5dfd4')+(255,),rgb('d4cfc5')+(255,),rgb('211b19')+(255,)]]
-            return pixels[y][outer_x]
+            outer_x=1-x if tag=='eye_left' else x
+            return rgb('e5e3de' if outer_x==0 else '101013')+(255,)
         if tag=='rocky_bridge':
             if face in ('north','up'):
                 c=mix(c,rgb('908a7d'),.60)
@@ -196,15 +191,14 @@ def collar_ring(a,parent_p,center,width,height,depth,body_space=False):
        if body_space else a.cube(lo,hi,'collar','collar_head',inflate=.16))
     return part('dtn_snowy_collar',parent_p,[c])
 def eye_pair(a,breed,center_x,center_y,front):
-    # Eye UVs are three by three, but use a shallow, alpha-cutout face
-    # slightly in front of the skull. The side faces are transparent and
-    # cannot create floating rims or coplanar overlaps.
+    # A two-by-one rectangular eye, shallow and flat against the face.
+    # Transparent sides avoid protruding eye rims.
     eyes=[]
     for sign,label in [(-1,'eye_left'),(1,'eye_right')]:
         x=sign*center_x
-        eyes.append(a.cube((x-1.5,center_y-1.5,front-.76),
-                           (x+1.5,center_y+1.5,front+1.24),
-                           breed+'_eye',label,inflate=-.68))
+        eyes.append(a.cube((x-1,center_y-.5,front-.19),
+                           (x+1,center_y+.5,front+.81),
+                           breed+'_eye',label,inflate=-.10))
     return eyes
 def rocky():
     a=Atlas('rocky');c=a.cube;b=a.bodycube

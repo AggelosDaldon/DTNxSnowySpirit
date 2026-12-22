@@ -1,0 +1,54 @@
+# DTN x Snowy Spirit
+
+An independent Forge 1.20.1 compatibility addon authored by AggelosDaldon.
+It integrates Doggy Talents Next's Dog entity (including Better Dogs models)
+with the existing Snowy Spirit sled; neither original mod is redistributed.
+
+## Version 0.1.0 (initial test build)
+
+Required:
+- Minecraft 1.20.1, Forge 47.x, Java 17
+- Doggy Talents Next 1.19.3
+- Snowy Spirit 1.20-3.0.12 and its Moonlight Library dependency
+
+Better Dogs for DTN is optional. Its models use the same DTN entity and do not
+need their own integration. Put the addon and dependencies on the client and
+dedicated server.
+
+### How to use
+1. Train/tame a DTN dog and stand it up.
+2. Use a vanilla lead on the dog (only the owner can leash it).
+3. While holding that dog's lead, right-click a Snowy Spirit sled nearby; then
+   right-click the sled to ride normally.
+4. To unhitch, get off the sled, then sneak + right-click the attached dog with
+   an empty hand as its owner.
+
+This retains Snowy Spirit's own sled physics, one-puller limit, size checks,
+rope, indexing and saving. It restores the disabled vanilla leash methods,
+permits DTN mount authorization specifically for sleds, clears the resting
+state upon hitching and redirects the custom DTN renderer's seated-rider
+check for the actual puller. It does not change vanilla wolves, other
+vehicles or additional breeds.
+
+## Build
+Use Python 3 and a Java 17+ JDK:
+```sh
+python3 build.py
+```
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.1.0.jar`.
+
+Sources use Forge 1.20.1 production (SRG) method names. The build compiles
+against minimal compile-only API contracts, which are excluded from the JAR.
+The contracts were checked against the supplied mod binaries and 1.20.1
+mappings. No original mod classes or assets are copied into the addon.
+
+## Verification
+- Compiled Java 17 class files, checked target method names/descriptors against
+  the two supplied mod JARs, verified packaged metadata and archive integrity.
+- A full Forge client/dedicated-server launch was not available at build time.
+  Treat 0.1.0 as a test release: confirm hitching, detach/re-hitch, walk
+  animation at speed, ownership checks, world reload and server tracking.
+- If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
+  still applies; default 1.25 blocks.
+
+New original dog models will be added in a later update.

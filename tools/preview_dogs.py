@@ -96,7 +96,7 @@ def main():
             p[0 if channel['type']=='rotation' else 1]=channel['keyframes'][0].get('value',[0,0,0])
     im=Image.new('RGB',(1600,920),'#f4f1ea');dr=ImageDraw.Draw(im)
     dr.text((48,34),'ROCKY & LEON',font=font(36,True),fill='#2b2c2c')
-    dr.text((49,85),'DTN custom models • rebuilt Rocky head • v0.3.3',font=font(20),fill='#66645e')
+    dr.text((49,85),'DTN custom models • shorter Rocky muzzle and pointed ears • v0.3.5',font=font(20),fill='#66645e')
     for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','Golden tan & cream')]:
         model,tex=load(name)
         dr.rounded_rectangle((36,y-14,1564,y+338),radius=18,fill='#ffffff',outline='#e3ded5',width=2)
@@ -113,7 +113,7 @@ def main():
         if rest_pose:
             render(im,model,tex,(1200,y+32,330,262),[1.2,.65,-1.7],pose=rest_pose,zoom=14.2*model['props']['scale'])
             dr.text((1273,y+307),'REST POSE TEST',font=font(15,True),fill='#77716a')
-    im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.3.3.png')
-    print(OUT/'Rocky_and_Leon_Model_Preview_v0.3.3.png')
+    im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.3.5.png')
+    print(OUT/'Rocky_and_Leon_Model_Preview_v0.3.5.png')
 
 if __name__=="__main__": main()

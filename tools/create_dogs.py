@@ -214,42 +214,40 @@ def eye_pair(a,breed,center_x,center_y,front):
 def rocky():
     a=Atlas('rocky');c=a.cube;b=a.bodycube
     hp=(0,10.8,-7.0)
-    # Rebuild the silhouette from the new reference photos.  A stepped,
-    # rounded crown flows into slim cheeks rather than a square helmet.
-    # No upright center tuft: the salt-and-pepper part is painted flat.
+    # Slightly broader, lower-profile skull, with the established pepper-gray
+    # center part and the original simple Minecraft-style eyes.
     head_cubes=[
-      c((-2.5,9.3,-9.9),(2.5,15.3,-4.9),'rocky_face','head',inflate=-.08),
-      # Shallow, almost full-width crown shelf: a gently stepped
-      # silhouette, not the tall central tuft of older prototypes.
-      c((-2.5,14.75,-9.72),(2.5,15.75,-4.72),'rocky_face','rocky_crown',inflate=-.22),
-      c((-2.5,11.05,-10.65),(2.5,15.05,-8.65),'rocky_face','rocky_forehead',inflate=-.13),
-      c((-2.0,8.7,-10.35),(2.0,11.7,-7.35),'rocky_face','rocky_cheek',inflate=-.08),
-      # Side whisker fur tapers near the jaw. All direct head geometry
-      # follows the native eyes/ears/head rotation.
-      c((-2.48,9.2,-10.3),(-1.48,12.2,-7.3),'rocky_beard','rocky_cheek',inflate=-.13),
-      c((1.48,9.2,-10.3),(2.48,12.2,-7.3),'rocky_beard','rocky_cheek',inflate=-.13),
-      *eye_pair(a,'rocky',1.23,12.60,-10.52)]
+      c((-3.0,9.3,-9.9),(3.0,14.3,-4.9),'rocky_face','head',inflate=-.08),
+      c((-2.5,13.85,-9.72),(2.5,14.85,-4.72),'rocky_face','rocky_crown',inflate=-.15),
+      c((-3.0,10.55,-10.65),(3.0,14.55,-8.65),'rocky_face','rocky_forehead',inflate=-.16),
+      c((-2.5,8.7,-10.35),(2.5,11.7,-7.35),'rocky_face','rocky_cheek',inflate=-.12),
+      c((-2.87,9.25,-10.3),(-1.87,12.25,-7.3),'rocky_beard','rocky_cheek',inflate=-.15),
+      c((1.87,9.25,-10.3),(2.87,12.25,-7.3),'rocky_beard','rocky_cheek',inflate=-.15),
+      *eye_pair(a,'rocky',1.50,12.32,-10.49)]
     ears=[]
     for side,sign in [('right',1),('left',-1)]:
         def xx(lo,hi):return (lo,hi) if sign==1 else (-hi,-lo)
-        lo,hi=xx(1.85,3.85);lo2,hi2=xx(2.05,4.05)
-        # Dark floppy ears with a broad attached root and tapered lower tip.
-        ears.append(part(side+'_ear',(sign*2.15,14.28,-8.1),[
-         c((lo,11.06,-9.55),(hi,15.06,-6.55),'rocky_ear',inflate=-.16),
-         c((lo2,10.65,-9.25),(hi2,13.65,-6.25),'rocky_ear',inflate=-.30)],rot=(7,0,sign*5)))
+        # Attached at the temple, then visibly separated from the skull.
+        # The stepped, narrowing lobe and rotated tip give a floppy pointed
+        # silhouette instead of the previous rectangular side flap.
+        lo,hi=xx(2.42,4.42);lo2,hi2=xx(2.72,4.72);lo3,hi3=xx(3.05,4.05)
+        ears.append(part(side+'_ear',(sign*2.67,13.96,-8.05),[
+         c((lo,11.55,-9.5),(hi,14.55,-6.5),'rocky_ear',inflate=-.10),
+         c((lo2,10.05,-9.16),(hi2,12.05,-7.16),'rocky_ear',inflate=-.18),
+         c((lo3,9.52,-8.89),(hi3,10.52,-6.89),'rocky_ear',inflate=-.07)],rot=(9,0,sign*14)))
     jaw_p=(0,10.25,-9.9)
-    # Long tapering muzzle with a gentle forehead-to-nose slope, black
-    # nose, gray bridge, and the characteristic light scruffy beard.
-    upper=[c((-2.0,9.45,-12.95),(2.0,11.45,-9.95),'rocky_beard','upper_muzzle',inflate=-.12),
-      c((-1.5,9.65,-14.25),(1.5,11.65,-11.25),'rocky_beard','upper_muzzle',inflate=-.10),
-      c((-1.0,11.0,-12.9),(1.0,12.0,-9.9),'rocky_face','rocky_bridge',inflate=-.06),
-      c((-.5,10.85,-14.0),(.5,11.85,-12.0),'rocky_face','rocky_bridge',inflate=-.085),
-      c((-1.0,10.05,-14.78),(1.0,11.05,-13.78),'rocky_nose',inflate=-.10),
-      c((-2.05,9.0,-13.35),(-1.05,11.0,-10.35),'rocky_beard','rocky_cheek',inflate=-.13),
-      c((1.05,9.0,-13.35),(2.05,11.0,-10.35),'rocky_beard','rocky_cheek',inflate=-.13)]
-    lower=[c((-1.5,8.6,-14.0),(1.5,9.6,-10.0),'rocky_beard','jaw',inflate=-.06),
-      c((-1.5,8.20,-12.85),(1.5,9.20,-9.85),'rocky_beard','rocky_cheek',inflate=-.12)]
-    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.5,-10.0),lower,children=[part('dtn_snowy_tongue',(0,9.35,-12.05),[c((-1,9.1,-14.25),(1,10.1,-11.25),'pink_tongue','tongue',inflate=-.32)])])])
+    # Compact, blunt muzzle, approximately 29% less forward projection
+    # than before. Separate jaw and tongue stay aligned with the shorter nose.
+    upper=[c((-2.0,9.45,-12.1),(2.0,11.45,-9.1),'rocky_beard','upper_muzzle',inflate=-.12),
+      c((-1.5,9.65,-13.02),(1.5,11.65,-10.02),'rocky_beard','upper_muzzle',inflate=-.10),
+      c((-1.0,10.82,-12.15),(1.0,11.82,-9.15),'rocky_face','rocky_bridge',inflate=-.12),
+      c((-.5,10.76,-12.73),(.5,11.76,-10.73),'rocky_face','rocky_bridge',inflate=-.12),
+      c((-1.0,10.05,-13.55),(1.0,11.05,-12.55),'rocky_nose',inflate=-.10),
+      c((-2.05,9.0,-12.55),(-1.05,11.0,-9.55),'rocky_beard','rocky_cheek',inflate=-.13),
+      c((1.05,9.0,-12.55),(2.05,11.0,-9.55),'rocky_beard','rocky_cheek',inflate=-.13)]
+    lower=[c((-1.5,8.6,-12.85),(1.5,9.6,-9.85),'rocky_beard','jaw',inflate=-.06),
+      c((-1.5,8.20,-12.15),(1.5,9.20,-9.15),'rocky_beard','rocky_cheek',inflate=-.12)]
+    snout=part('snout',jaw_p,children=[part('snout_upper',jaw_p,upper),part('snout_lower',(0,9.5,-10.0),lower,children=[part('dtn_snowy_tongue',(0,9.35,-11.33),[c((-1,9.1,-13.02),(1,10.1,-11.02),'pink_tongue','tongue',inflate=-.32)])])])
     head=part('head',hp,children=[part('real_head',hp,head_cubes,[*ears,snout])])
     a.seed=19  # retain the previous Rocky body texture pattern
     bp=(0,10,2); up=(0,10,-3)

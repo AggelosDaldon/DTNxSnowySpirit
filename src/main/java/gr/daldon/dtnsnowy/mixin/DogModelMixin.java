@@ -28,7 +28,6 @@ public abstract class DogModelMixin {
             float partial = Math.max(0, Math.min(1, age-dog.f_19797_));
             speed = gait.dtnSnowy$speed(partial);
             float phase = gait.dtnSnowy$phase(partial);
-            float amplitude = SledGaitMath.amplitude(speed);
             float hindOffset = SledGaitMath.hindOffset(speed);
             float halfTurn = (float)Math.PI;
             // Native DTN still handles all movement when the dog is not
@@ -41,7 +40,8 @@ public abstract class DogModelMixin {
             dtnSnowy$stride(model.legBackRight, phase+hindOffset+halfTurn, speed, true, ownRig);
             model.head.f_104203_ += Math.max(-0.15f,Math.min(0.20f,pitch*0.008f));
             model.head.f_104204_ += Math.max(-0.21f,Math.min(0.21f,yaw*0.008f));
-            model.tail.f_104204_ += (float)Math.sin(phase*0.5f)*amplitude*0.18f;
+            // The tail has its own age-driven clock, independent of leg cadence.
+            if (model.tail != null) model.tail.f_104204_ += SledGaitMath.tailWag(age,speed);
             open = Math.min(0.32f,speed*2.7f);
             showTongue = open > 0.13f;
         } else {

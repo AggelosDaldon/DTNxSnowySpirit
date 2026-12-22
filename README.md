@@ -116,7 +116,7 @@ Use Python 3 and a Java 17+ JDK:
 ```sh
 python3 build.py
 ```
-Output: `build/libs/DTNxSnowySpirit-1.20.1-0.3.3.jar`.
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.3.5.jar`.
 
 Sources use Forge 1.20.1 production (SRG) method names. The build compiles
 against minimal compile-only API contracts, which are excluded from the JAR.
@@ -127,7 +127,7 @@ mappings. No original mod classes or assets are copied into the addon.
 - Compiled Java 17 class files, checked target method names/descriptors against
   the two supplied mod JARs, verified packaged metadata and archive integrity.
 - A full Forge client/dedicated-server launch was not available at build time.
-  Treat 0.3.3 as a test release: confirm hitching, detach/re-hitch, walk
+  Treat 0.3.5 as a test release: confirm hitching, detach/re-hitch, walk
   animation at speed, ownership checks, world reload and server tracking.
 - If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
   still applies; default 1.25 blocks.
@@ -137,3 +137,8 @@ User-provided 0.2.0 logs show Minecraft reached startup, but the addon resource 
 ### 0.3.4 — universal DTN sled gait
 - Reduced sustained maximum cadence from 2.42 to 1.59 full cycles/sec, smaller swing amplitude and softer transitions.
 - A conservative paw lift is now applied to every DTN model, including installed custom breeds, only while attached as the actual puller. Native non-sled animations remain unchanged.
+
+### 0.3.5 — Rocky shape refinement and sled tail motion
+- Rocky: lower, wider skull, approximately 29% shorter nose projection, outward-angled tapered floppy ears. The established coat palette, body, legs, collar and eye style stay intact.
+- All DTN pullers: tail sway now uses an independent age-driven clock (including when stationary and hitched), increasing gently with sled speed without changing the existing gait.
+- Leon geometry and textures are byte-identical to 0.3.4.

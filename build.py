@@ -7,7 +7,11 @@ from pathlib import Path
 import shutil, subprocess, tempfile, zipfile
 ROOT = Path(__file__).resolve().parent
 STUBS = {
-"net.minecraftforge.fml.common.Mod": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface Mod { String value(); }""",
+"net.minecraftforge.api.distmarker.Dist": "public enum Dist { CLIENT, DEDICATED_SERVER }",
+"net.minecraftforge.eventbus.api.SubscribeEvent": "import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface SubscribeEvent {}",
+"net.minecraft.resources.ResourceLocation": "public class ResourceLocation { public ResourceLocation(String namespace,String path){} }",
+"doggytalents.api.events.RegisterDogSkinJsonPathEvent": "import net.minecraft.resources.ResourceLocation; public class RegisterDogSkinJsonPathEvent { public void register(ResourceLocation path){throw new UnsupportedOperationException();} }",
+"net.minecraftforge.fml.common.Mod": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface Mod { String value(); @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) @interface EventBusSubscriber { String modid(); Bus bus(); net.minecraftforge.api.distmarker.Dist[] value(); enum Bus { FORGE, MOD } } }""",
 "org.spongepowered.asm.mixin.Mixin": """import java.lang.annotation.*; @Retention(RetentionPolicy.CLASS) @Target(ElementType.TYPE) public @interface Mixin { Class<?>[] value(); boolean remap() default true; }""",
 "org.spongepowered.asm.mixin.Overwrite": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) public @interface Overwrite { boolean remap() default true; }""",
 "org.spongepowered.asm.mixin.injection.At": """import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface At { String value(); String target() default ""; boolean remap() default true; }""",
@@ -65,7 +69,7 @@ def main():
         contracts.mkdir(); compiled.mkdir(); write_stubs(stubs)
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-d", str(contracts)] + [str(p) for p in stubs.rglob("*.java")])
         run(javac + ["-source", "17", "-target", "17", "-proc:none", "-classpath", str(contracts), "-d", str(compiled)] + [str(p) for p in (ROOT/"src/main/java").rglob("*.java")])
-        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.1.1.jar"
+        output=ROOT/"build/libs/DTNxSnowySpirit-1.20.1-0.2.0.jar"
         output.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as z:
             resource=ROOT/"src/main/resources"
@@ -78,6 +82,6 @@ def main():
                 z.write(p,p.relative_to(compiled).as_posix())
         with zipfile.ZipFile(output) as z:
             assert z.testzip() is None
-            assert len([n for n in z.namelist() if n.endswith(".class")]) == 4
+            assert len([n for n in z.namelist() if n.endswith(".class")]) == 5
         print(output)
 if __name__ == "__main__": main()

@@ -1,0 +1,18 @@
+{
+  "dog_skins": [
+    {
+      "skin_name": "Rocky",
+      "skin_id": "dtnxsnowyspirit:textures/entity/dog/rocky",
+      "use_model": "dtnxsnowyspirit:rocky",
+      "author": "AggelosDaldon",
+      "tags": "rocky, custom, shaggy"
+    },
+    {
+      "skin_name": "Leon",
+      "skin_id": "dtnxsnowyspirit:textures/entity/dog/leon",
+      "use_model": "dtnxsnowyspirit:leon",
+      "author": "AggelosDaldon",
+      "tags": "leon, custom, tan"
+    }
+  ]
+}

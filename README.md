@@ -4,6 +4,17 @@ An independent Forge 1.20.1 compatibility addon authored by AggelosDaldon.
 It integrates Doggy Talents Next's Dog entity (including Better Dogs models)
 with the existing Snowy Spirit sled; neither original mod is redistributed.
 
+## Version 0.2.0 (Rocky & Leon)
+ 
+Two original dog appearances based on the owner's reference photographs: Rocky
+(shaggy charcoal, beige and grey, with a larger build), and Leon (golden tan,
+with light muzzle, chest and paws). Select them in DTN's skin/style selector.
+They are additional appearances for the existing DTN dog entity, not new mobs.
+Their standard DTN bone rig includes all mandatory body, tail, leg and head
+parts, movable ears and separate upper/lower muzzle pieces. The original DTN
+animation system remains in charge. The asset generator is in
+`tools/create_dogs.py` (requires Pillow); the generated resources are committed.
+
 ## Version 0.1.1 (crash fix)
 
 Fixed the 0.1.0 startup error from Mixin incorrectly parsing the renderer method name beginning with L as a class descriptor. The renderer hook targets the unique method by name and is optional if another renderer mod removes the invocation.
@@ -37,7 +48,7 @@ Use Python 3 and a Java 17+ JDK:
 ```sh
 python3 build.py
 ```
-Output: `build/libs/DTNxSnowySpirit-1.20.1-0.1.1.jar`.
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.2.0.jar`.
 
 Sources use Forge 1.20.1 production (SRG) method names. The build compiles
 against minimal compile-only API contracts, which are excluded from the JAR.
@@ -53,4 +64,4 @@ mappings. No original mod classes or assets are copied into the addon.
 - If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
   still applies; default 1.25 blocks.
 
-New original dog models will be added in a later update.
+The 0.2.0 assets and the 0.1.1 crash fix have not yet been verified in a running Minecraft client.

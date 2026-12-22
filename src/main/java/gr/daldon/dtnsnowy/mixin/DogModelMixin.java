@@ -70,6 +70,7 @@ public abstract class DogModelMixin {
     }
     @Unique private static void dtnSnowy$stride(ModelPart leg, float phase, float speed, boolean hind, boolean ownRig) {
         leg.f_104203_ += SledGaitMath.angle(phase,speed,hind);
-        if (ownRig) leg.f_104201_ -= SledGaitMath.lift(phase,speed,hind);
+        // All DTN breeds use the same leg roots. Use a smaller lift on unknown rigs.
+        leg.f_104201_ -= SledGaitMath.lift(phase,speed,hind) * (ownRig ? 1f : 0.65f);
     }
 }

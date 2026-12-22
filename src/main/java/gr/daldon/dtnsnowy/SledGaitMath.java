@@ -35,6 +35,13 @@ public final class SledGaitMath {
         float spread = 0.24f + 0.20f*smooth(speed/0.145f);
         return (float)Math.sin(age*0.39)*spread;
     }
+    /** Lift the hanging tail toward a rearward, slightly lowered carriage.
+     * Respect the already angled custom tail and authored rest rotation. */
+    public static float tailLift(float age, float speed, float restPitch, boolean ownRig) {
+        if (!Float.isFinite(age) || !Float.isFinite(speed) || !Float.isFinite(restPitch)) return 0;
+        float raise = ownRig ? .16f : Math.max(0f, Math.min(1.13f, 1.10f-restPitch));
+        return raise + .055f*(float)Math.sin(age*.23f) + .065f*smooth(speed/.145f);
+    }
     public static float lift(float phase, float speed, boolean hind) {
         // A modest lift during swing and compensation during weight-bearing.
         // Small common root displacement works with DTN custom models too.

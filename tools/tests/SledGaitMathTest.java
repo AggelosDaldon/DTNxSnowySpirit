@@ -35,6 +35,13 @@ public final class SledGaitMathTest {
             check(Math.abs(w-SledGaitMath.tailWag(t+.1f,.42f))<.018f,"smooth tail swing");
         }
         check(SledGaitMath.tailWag(Float.NaN,0)==0,"invalid age guard");
+        for(int i=0;i<1000;i++) {
+            float t=i/10f;
+            float lift=SledGaitMath.tailLift(t,.42f,0,false);
+            check(lift>1.0f && lift<1.28f,"default tail is lifted without extreme bend");
+            check(Math.abs(SledGaitMath.tailLift(t,.42f,1.3f,true))<.30f,"custom tail motion is conservative");
+        }
+        check(SledGaitMath.tailLift(Float.NaN,0,0,false)==0,"invalid tail age");
         System.out.println("PASS");
     }
 }

@@ -41,7 +41,15 @@ public abstract class DogModelMixin {
             model.head.f_104203_ += Math.max(-0.15f,Math.min(0.20f,pitch*0.008f));
             model.head.f_104204_ += Math.max(-0.21f,Math.min(0.21f,yaw*0.008f));
             // The tail has its own age-driven clock, independent of leg cadence.
-            if (model.tail != null) model.tail.f_104204_ += SledGaitMath.tailWag(age,speed);
+            if (model.tail != null) {
+                // Default DTN tail cuboids hang along +Y in model coordinates.
+                // Pitch the root back first, then wag around Y. Preserve authored
+                // breed geometry and avoid over-raising already curled/custom tails.
+                ModelPart realTail = model.searchForPartWithName("real_tail").orElse(null);
+                float rest = model.tail.f_104203_ + (realTail == null ? 0f : realTail.f_104203_);
+                model.tail.f_104203_ += SledGaitMath.tailLift(age, speed, rest, ownRig);
+                model.tail.f_104204_ += SledGaitMath.tailWag(age,speed);
+            }
             open = Math.min(0.32f,speed*2.7f);
             showTongue = open > 0.13f;
         } else {

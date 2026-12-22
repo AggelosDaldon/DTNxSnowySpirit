@@ -4,6 +4,14 @@ An independent Forge 1.20.1 compatibility addon authored by AggelosDaldon.
 It integrates Doggy Talents Next's Dog entity (including Better Dogs models)
 with the existing Snowy Spirit sled; neither original mod is redistributed.
 
+## Version 0.3.1 (expressive eyes)
+
+Rocky and Leon now have mirrored, near-black pupils and visible ivory sclera
+on the outer/lower edge, inspired by the requested reference style. The eyes
+use an alpha-cutout shallow face rather than projecting solid eye cubes.
+Their collar shells are fitted more closely to the neck. Existing coat,
+limb, ear, jaw, sled and skin identifiers are preserved. No new dependencies.
+
 ## Version 0.3.0 (fitted collars, sled gait & mouth animations)
 
 The earlier appearance improvements are included. Added breed-fitted
@@ -89,7 +97,7 @@ Use Python 3 and a Java 17+ JDK:
 ```sh
 python3 build.py
 ```
-Output: `build/libs/DTNxSnowySpirit-1.20.1-0.3.0.jar`.
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.3.1.jar`.
 
 Sources use Forge 1.20.1 production (SRG) method names. The build compiles
 against minimal compile-only API contracts, which are excluded from the JAR.
@@ -100,7 +108,7 @@ mappings. No original mod classes or assets are copied into the addon.
 - Compiled Java 17 class files, checked target method names/descriptors against
   the two supplied mod JARs, verified packaged metadata and archive integrity.
 - A full Forge client/dedicated-server launch was not available at build time.
-  Treat 0.3.0 as a test release: confirm hitching, detach/re-hitch, walk
+  Treat 0.3.1 as a test release: confirm hitching, detach/re-hitch, walk
   animation at speed, ownership checks, world reload and server tracking.
 - If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
   still applies; default 1.25 blocks.

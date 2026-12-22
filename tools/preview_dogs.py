@@ -95,7 +95,7 @@ if len(sys.argv)>1:
         p[0 if channel['type']=='rotation' else 1]=channel['keyframes'][0].get('value',[0,0,0])
 im=Image.new('RGB',(1600,920),'#f4f1ea');dr=ImageDraw.Draw(im)
 dr.text((48,34),'ROCKY & LEON',font=font(36,True),fill='#2b2c2c')
-dr.text((49,85),'DTN custom models • fitted collars, revised paws & jaw • v0.3.0',font=font(20),fill='#66645e')
+dr.text((49,85),'DTN custom models • new eyes & tighter collars • v0.3.1',font=font(20),fill='#66645e')
 for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','Golden tan & cream')]:
     model,tex=load(name)
     dr.rounded_rectangle((36,y-14,1564,y+338),radius=18,fill='#ffffff',outline='#e3ded5',width=2)
@@ -103,12 +103,14 @@ for y,name,description in [(150,'rocky','Shaggy charcoal & cream'),(535,'leon','
     dr.text((60,y+44),description,font=font(17),fill='#77716a')
     render(im,model,tex,(255,y+32,310,262),[.95,.49,-1.3],zoom=15.4*model['props']['scale'])
     render(im,model,tex,(572,y+32,310,262),[1.9,.26,-.12],zoom=14.3*model['props']['scale'])
-    render(im,model,tex,(885,y+32,310,262),[.32,.22,-1.6],pose={'snout_lower':([-36,0,0],[0,0,0]),'dtn_snowy_tongue':([0,0,0],[0,0,0])},zoom=15.4*model['props']['scale'])
+    # Straight-on close-up of the actual head, centered for the eyes.
+    face_model=dict(model,parts=[model['parts'][0]])
+    render(im,face_model,tex,(885,y+32,310,262),[0,.01,-1],shadow=False)
     dr.text((360,y+307),'3/4 VIEW',font=font(15,True),fill='#77716a')
     dr.text((707,y+307),'SIDE',font=font(15,True),fill='#77716a')
-    dr.text((976,y+307),'JAW & TONGUE',font=font(15,True),fill='#77716a')
+    dr.text((976,y+307),'FACE CLOSE-UP',font=font(15,True),fill='#77716a')
     if rest_pose:
         render(im,model,tex,(1200,y+32,330,262),[1.2,.65,-1.7],pose=rest_pose,zoom=14.2*model['props']['scale'])
         dr.text((1273,y+307),'REST POSE TEST',font=font(15,True),fill='#77716a')
-im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.3.0.png')
-print(OUT/'Rocky_and_Leon_Model_Preview_v0.3.0.png')
+im.save(OUT/'Rocky_and_Leon_Model_Preview_v0.3.1.png')
+print(OUT/'Rocky_and_Leon_Model_Preview_v0.3.1.png')

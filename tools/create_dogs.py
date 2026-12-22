@@ -130,17 +130,16 @@ class Atlas:
                 if x==w//2 and y>=3:c=mix(c,rgb('fff1d9'),.86)
                 if y==1 and x in (1,w-2):c=mix(c,rgb('f6c88d'),.35)
         if tag in ('eye_left','eye_right'):
-            if face=='north':
-                # Compact, soft dark-brown eye with very restrained pale
-                # reflection. Dark rim blends into fur, not a black square.
-                pixels=[
-                    ['4b3529','6a4d39','4b3529'],
-                    ['38271e','1e1613','3d2a20'],
-                    ['4b3425','332019','4b3425']]
-                outer=2 if tag=='eye_left' else 0
-                if y==0 and x==outer:return rgb('d6cbb7')+(255,)
-                return rgb(pixels[y][x])+(255,)
-            return shade(dark,3)+(255,)
+            # Original three-texel dog eyes inspired by the requested visual
+            # style: a large dark pupil, ivory sclera along the outer/lower
+            # rim, and no distracting brown border.  The two eyes mirror.
+            if face!='north':return (0,0,0,0)
+            outer_x=2-x if tag=='eye_left' else x
+            pixels=[
+                [(0,0,0,0),rgb('181413')+(255,),rgb('211b18')+(255,)],
+                [rgb('ede7dd')+(255,),rgb('100e0e')+(255,),rgb('151211')+(255,)],
+                [rgb('e5dfd4')+(255,),rgb('d4cfc5')+(255,),rgb('211b19')+(255,)]]
+            return pixels[y][outer_x]
         if tag=='rocky_bridge':
             if face in ('north','up'):
                 c=mix(c,rgb('908a7d'),.60)
@@ -197,16 +196,15 @@ def collar_ring(a,parent_p,center,width,height,depth,body_space=False):
        if body_space else a.cube(lo,hi,'collar','collar_head',inflate=.16))
     return part('dtn_snowy_collar',parent_p,[c])
 def eye_pair(a,breed,center_x,center_y,front):
-    # Each eye has a shallow inset face; its 3x3 painted iris is smaller
-    # than two full model units. All eye geometry follows real_head.
+    # Eye UVs are three by three, but use a shallow, alpha-cutout face
+    # slightly in front of the skull. The side faces are transparent and
+    # cannot create floating rims or coplanar overlaps.
     eyes=[]
     for sign,label in [(-1,'eye_left'),(1,'eye_right')]:
         x=sign*center_x
-        # Actual visible eye is under one model pixel across, with the
-        # rear of its cuboid hidden inside the skull.
-        eyes.append(a.cube((x-1.5,center_y-1.5,front-1.17),
-                           (x+1.5,center_y+1.5,front+1.83),
-                           breed+'_eye',label,inflate=-1.02))
+        eyes.append(a.cube((x-1.5,center_y-1.5,front-.76),
+                           (x+1.5,center_y+1.5,front+1.24),
+                           breed+'_eye',label,inflate=-.68))
     return eyes
 def rocky():
     a=Atlas('rocky');c=a.cube;b=a.bodycube
@@ -248,7 +246,7 @@ def rocky():
      b((2.65,7.45,-4.5),(3.65,11.45,-.5),up,'rocky_coat',inflate=.035),
      b((-2.5,8.0,-7.2),(2.5,14.0,-3.2),up,'rocky_coat',inflate=-.035),
      b((-2.0,7.45,-7.3),(2.0,9.45,-4.3),up,'rocky_chest',inflate=-.045)],
-     children=[collar_ring(a,up,(0,10.65,-6.0),5,7,1,True)],rot=(-90,0,0))
+     children=[collar_ring(a,up,(0,10.85,-6.0),5,6,1,True)],rot=(-90,0,0))
     legs=[]
     for name,x,z in [('right_front_leg',2,-4),('left_front_leg',-2,-4),('right_hind_leg',1.8,7.1),('left_hind_leg',-1.8,7.1)]:
         legs.append(part(name,(x,8,z),[
@@ -298,7 +296,7 @@ def leon():
     # the chest so head motion won't leave an exposed gap.
     neck=[c((-2.0,10.0,-8.8),(2.0,15.0,-4.8),'leon_coat',inflate=-.10),
           c((-1.5,8.8,-8.8),(1.5,11.8,-4.8),'leon_chest',inflate=-.12)]
-    head=part('head',hp,neck,children=[part('real_head',hp,head_cubes,[*ears,snout]), collar_ring(a,hp,(0,11.90,-7.05),4,7,1)])
+    head=part('head',hp,neck,children=[part('real_head',hp,head_cubes,[*ears,snout]), collar_ring(a,hp,(0,11.90,-7.05),4,6,1)])
     bp=(0,10,2);up=(0,10,-3)
     body=part('body',bp,[b((-3.5,7.6,-1),(3.5,13.6,5),bp,'leon_coat'),
        b((-3,8.5,4.2),(3,13.5,9.2),bp,'leon_coat'),

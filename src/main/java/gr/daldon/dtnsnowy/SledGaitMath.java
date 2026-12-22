@@ -4,8 +4,8 @@ package gr.daldon.dtnsnowy;
 public final class SledGaitMath {
     private SledGaitMath() {}
     public static final float TAU = (float)(Math.PI * 2.0);
-    // 0.76 rad/tick at 20 TPS = 2.42 full stride cycles per second.
-    public static final float MAX_PHASE_STEP = 0.76f;
+    // 0.50 rad/tick at 20 TPS = 1.59 full stride cycles per second.
+    public static final float MAX_PHASE_STEP = 0.50f;
     public static float filteredSpeed(float old, double distance) {
         // Ignore teleports, cap network catch-up bursts, smooth acceleration and stopping.
         float target = !Double.isFinite(distance) || distance < 0 || distance > 3.0 ? 0f : (float)Math.min(0.42, distance);
@@ -13,13 +13,13 @@ public final class SledGaitMath {
         return next < 0.0015f ? 0 : next;
     }
     public static float phaseStep(float speed) {
-        return Math.max(0, Math.min(MAX_PHASE_STEP, speed*5.2f));
+        return Math.max(0, Math.min(MAX_PHASE_STEP, speed*3.0f));
     }
     private static float unit(float x) { return Math.max(0, Math.min(1, x)); }
     private static float smooth(float x) { x=unit(x); return x*x*(3-2*x); }
     public static float amplitude(float speed) {
         // Moderate swing, easing from standing into a trot.
-        return 0.52f*smooth(speed/0.115f);
+        return 0.42f*smooth(speed/0.145f);
     }
     public static float hindOffset(float speed) {
         // Four-beat walk -> diagonal trot, blended rather than snapped.
@@ -30,11 +30,11 @@ public final class SledGaitMath {
     }
     public static float lift(float phase, float speed, boolean hind) {
         // A modest lift during swing and compensation during weight-bearing.
-        // Only used on our two known-length rigs, not arbitrary DTN dogs.
+        // Small common root displacement works with DTN custom models too.
         float angle=angle(phase,speed,hind);
         float stance=(float)Math.max(0,-Math.sin(phase));
         float swing=(float)Math.max(0,Math.sin(phase));
-        float ground=(float)Math.min(0.62,8.0*(1-Math.cos(angle)))*stance;
-        return 0.43f*smooth(speed/0.115f)*swing-ground; // positive means lift up
+        float ground=(float)Math.min(0.35,5.0*(1-Math.cos(angle)))*stance;
+        return 0.28f*smooth(speed/0.145f)*swing-ground; // positive means lift up
     }
 }

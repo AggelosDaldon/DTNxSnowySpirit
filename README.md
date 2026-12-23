@@ -116,7 +116,7 @@ Use Python 3 and a Java 17+ JDK:
 ```sh
 python3 build.py
 ```
-Output: `build/libs/DTNxSnowySpirit-1.20.1-0.3.7.jar`.
+Output: `build/libs/DTNxSnowySpirit-1.20.1-0.3.8.jar`.
 
 Sources use Forge 1.20.1 production (SRG) method names. The build compiles
 against minimal compile-only API contracts, which are excluded from the JAR.
@@ -127,7 +127,7 @@ mappings. No original mod classes or assets are copied into the addon.
 - Compiled Java 17 class files, checked target method names/descriptors against
   the two supplied mod JARs, verified packaged metadata and archive integrity.
 - A full Forge client/dedicated-server launch was not available at build time.
-  Treat 0.3.7 as a test release: confirm hitching, detach/re-hitch, walk
+  Treat 0.3.8 as a test release: confirm hitching, detach/re-hitch, walk
   animation at speed, ownership checks, world reload and server tracking.
 - If a dog is too large, Snowy Spirit's existing max_sled_puller_size config
   still applies; default 1.25 blocks.
@@ -149,3 +149,8 @@ User-provided 0.2.0 logs show Minecraft reached startup, but the addon resource 
 ### 0.3.7 — Rocky and Leon match the wolf tail posture
 - DTN normalizes the tail root initial rotation. Both custom dogs now target the default wolf's final rearward angle (about 63° from vertical), with the existing smooth side-to-side wag and gentle pitch motion while hitched.
 - Other breeds, models, textures, and non-sled animations unchanged.
+
+### 0.3.8 — clean talent visuals
+- Hide the four automatic DTN talent equipment layers for every DTN dog: Fisher Dog's hat, Pack Puppy's backpack, Rescue Dog's rescue box and Doggy Torch's torch.
+- Rendering only: talent levels, abilities, inventory, stored settings and manually equipped accessories (including Rocky and Leon's fitted collars) are unchanged.
+- The hooked render descriptors were verified against Doggy Talents Next 1.19.3. Built-in per-talent render options are overridden visually while this addon is installed.

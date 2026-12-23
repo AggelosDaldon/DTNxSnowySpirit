@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All Rights Reserved"
 [[mods]]
 modId="dtnxsnowyspirit"
-version="0.3.7"
+version="0.3.8"
 displayName="DTN x Snowy Spirit"
 authors="AggelosDaldon"
 description='''An independent compatibility addon for Doggy Talents Next dogs and Snowy Spirit sleds.'''

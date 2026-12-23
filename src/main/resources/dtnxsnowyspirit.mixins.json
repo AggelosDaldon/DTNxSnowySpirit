@@ -10,7 +10,8 @@
   "client": [
     "DogRendererMixin",
     "DogModelMixin",
-    "CustomCollarMixin"
+    "CustomCollarMixin",
+    "HideTalentEquipmentMixin"
   ],
   "injectors": {
     "defaultRequire": 1
